@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>What Is Persistent Memory? a Plain-Language Guide</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>What Is Persistent Memory? a Plain-Language Guide</h1>
+    <p>Persistent memory is non-volatile, byte-addressable memory that the CPU can read and write directly and that keeps its data after power is lost.</p>
+<p>But if an SSD already saves files when a device shuts down, what is persistent memory adding? The answer is about <strong>how the processor accesses durable information</strong>, not just whether that information survives.</p>
+<p>For a robot, smart-glasses application, or video recorder, that distinction can affect what happens after an unexpected restart. Keeping the evidence, resuming an interrupted task, and deciding which past event matters are related problems, but they aren't the same problem.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#what-persistent-memory-means-in-plain-terms">What Persistent Memory Means in Plain Terms</a></li>
+<li><a href="#separate-the-hardware-from-the-memory-experience">Separate the Hardware From the Memory Experience</a></li>
+<li><a href="#where-persistent-memory-sits-between-dram-and-ssd">Where Persistent Memory Sits Between DRAM and SSD</a></li>
+<li><a href="#give-each-tier-a-clear-job">Give each tier a clear job</a></li>
+<li><a href="#decide-what-must-stay-local">Decide what must stay local</a></li>
+<li><a href="#how-durable-writes-survive-a-crash">How Durable Writes Survive a Crash</a></li>
+<li><a href="#follow-a-deliberate-commit-protocol">Follow a Deliberate Commit Protocol</a></li>
+<li><a href="#understand-the-edge-device-payoff">Understand the Edge-Device Payoff</a></li>
+<li><a href="#physical-ai-stacks-that-need-persistent-memory">Physical AI Stacks That Need Persistent Memory</a></li>
+<li><a href="#match-the-device-to-its-memory-responsibility">Match the Device to Its Memory Responsibility</a></li>
+<li><a href="#how-video-and-audio-search-serves-real-workflows">How Video and Audio Search Serves Real Workflows</a></li>
+<li><a href="#from-creative-selection-to-operational-evidence">From Creative Selection to Operational Evidence</a></li>
+<li><a href="#road-security-and-mobile-review">Road, Security, and Mobile Review</a></li>
+<li><a href="#pain-points-teams-face-and-how-to-reduce-them">Pain Points Teams Face and How to Reduce Them</a></li>
+<li><a href="#pair-each-symptom-with-an-engineering-response">Pair Each Symptom With an Engineering Response</a></li>
+<li><a href="#distinguish-a-local-fix-from-an-architectural-flaw">Distinguish a Local Fix From an Architectural Flaw</a></li>
+<li><a href="#choose-the-memory-layer-your-device-needs">Choose the Memory Layer Your Device Needs</a></li>
+<li><a href="#run-a-device-level-checklist">Run a Device-Level Checklist</a></li>
+</ul>
+<p><a id="what-persistent-memory-means-in-plain-terms"></a></p>
+<h2>What Persistent Memory Means in Plain Terms</h2>
+<p>What should still be readable after the power drops, and which of those bytes can the CPU change directly?</p>
+<p>DRAM, a device's working memory, works like a whiteboard. Revising it is easy while a task is running. Cut the power, and the marks are gone.</p>
+<p>An SSD works more like a filing cabinet. The papers stay after you leave, yet software usually pulls and replaces blocks through a storage interface. It does not edit one line the way it would in ordinary memory.</p>
+<blockquote>
+<p>Persistent memory is like a notebook on your desk. You can change a particular line without filing away a whole folder, and the writing remains when you leave.</p>
+</blockquote>
+<p>The <a href="https://www.snia.org/educational-library/what-persistent-memory-2022">Storage Networking Industry Association</a> defines persistent memory as <strong>non-volatile, byte-addressable, low-latency memory with density greater than or equal to DRAM</strong>. Byte-addressable means the processor can address individual bytes through memory operations, rather than relying on a conventional block-storage interface.</p>
+<p><img alt="A diagram explaining persistent memory features, including non-volatility, byte-addressability, and direct CPU access compared to DRAM and SSDs." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/176c2e5b-31b2-4c70-96b6-5cdd455f441c/what-is-persistent-memory-memory-explanation.jpg" /></p>
+<p>Common forms include <strong>non-volatile DIMMs</strong> and <strong>storage-class memory</strong>. Manufacturers can use persistent media, or protect volatile DRAM with backup power and mechanisms that copy its contents to durable storage.</p>
+<p><a id="separate-the-hardware-from-the-memory-experience"></a></p>
+<h3>Separate the Hardware From the Memory Experience</h3>
+<p>The same phrase covers three different jobs. <strong>Hardware persistence</strong> means the data remains with no power. <strong>Software state persistence</strong> means an application resumes work it had already started. <strong>Semantic memory</strong> means the system selects and interprets past information that still matters, using policies for relevance and for correcting a wrong choice.</p>
+<p>Those jobs belong to different device tiers. A tier that must keep recent readings needs the hardware property: survival after power loss. A tier that must continue an interrupted task needs software state, and that design can save state on an SSD without persistent-memory hardware. A tier that must decide which earlier observation still matters needs semantic memory. The first is a property of the parts. The second is an application design choice. The third is a set of rules about meaning.</p>
+<p>In <strong>April 2019</strong>, Intel Optane DC Persistent Memory, based on <strong>3D XPoint</strong>, became commercially available, as documented in the <a href="https://www.dpss.inesc-id.pt/~dcastro/assets/pdf/CSUR2021.pdf">persistent-memory systems survey</a>. Systems that need durable state close to computation should evaluate this layer. Ordinary DRAM and ordinary storage do not, by themselves, give both direct access and data that remains after power loss.</p>
+<p><a id="where-persistent-memory-sits-between-dram-and-ssd"></a></p>
+<h2>Where Persistent Memory Sits Between DRAM and SSD</h2>
+<p>A workbench has three places for a note: the sheet under your hand, a card that is still readable after the lights go out, and a cabinet down the hall. Processors use DRAM, persistent memory, and an SSD the same way.</p>
+<p>DRAM is the sheet. The CPU loads and stores bytes, and the sheet goes blank when power drops. The SSD is the cabinet. It keeps data for a long time, but the processor fetches it in blocks through the operating system. Persistent memory is the card in between. Data remains after power loss, and the CPU can still address it by the byte.</p>
+<p><strong>Persistent memory versus DRAM and SSD</strong></p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Persistent memory</th>
+<th>DRAM (working memory)</th>
+<th>SSD or hard disk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keeps data after power loss</td>
+<td>Yes</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Access style</td>
+<td>Byte-addressable, direct CPU load and store</td>
+<td>Byte-addressable, direct CPU load and store</td>
+<td>Block-oriented, through filesystem or OS layers</td>
+</tr>
+<tr>
+<td>Access latency</td>
+<td>Higher than DRAM, still on the memory path rather than a disk round trip</td>
+<td>Baseline</td>
+<td>A storage round trip, not a CPU load or store</td>
+</tr>
+<tr>
+<td>Read bandwidth</td>
+<td>Lower than DRAM</td>
+<td>Baseline</td>
+<td>Well below DRAM, limited by the drive and its interface</td>
+</tr>
+<tr>
+<td>Write bandwidth</td>
+<td>Lower than the read path on the same module</td>
+<td>Baseline</td>
+<td>Lower again under sustained writes, limited by the drive</td>
+</tr>
+<tr>
+<td>Typical role</td>
+<td>Durable recent state, indexes and checkpoints near the CPU</td>
+<td>Active working data and fusion</td>
+<td>Bulk long-term storage and raw media</td>
+</tr>
+</tbody>
+</table>
+<p>Read that table with DRAM as the baseline. Byte-addressable access does not mean DRAM speed. Writes are the usual surprise: the same module that feels close to memory on reads can fall well behind when the device is recording.</p>
+<p>One published NVDIMM measurement shows about <strong>6.6 GB/s read bandwidth and 2.3 GB/s write bandwidth</strong>, in this <a href="https://arxiv.org/html/2609.20972v1">persistent-memory performance analysis</a>. That gap is what engineers plan for. It is not a speed promise for every module, and a single bandwidth headline will not describe an application that reads history, records new observations, and recovers after an interruption.</p>
+<p><a id="give-each-tier-a-clear-job"></a></p>
+<h3>Give each tier a clear job</h3>
+<p>A Physical AI stack splits the work by how soon the processor needs the data, and by which kind of memory the job is.</p>
+<p>DRAM holds the live working set: the current sensor frame and the retrieval happening right now. Hardware persistence, when the platform has it, holds durable recent context, indexes, and checkpoints close to the CPU, so a restart does not rebuild all of that from scratch. Older raw media belongs on NAND or object storage, where capacity and retention matter more than a direct load or store.</p>
+<p>A robot inspecting a workbench should not treat every past camera recording as active working data. The current task needs a small, responsive set in DRAM. Recent context can sit in a durable tier near the processor. Older evidence can wait in bulk storage.</p>
+<p>Phones and many wearables do not carry server memory modules. On those devices the matching job is software state that survives a restart, written to the flash already in the product. Semantic memory is a further job: choosing which past observations still matter, correcting them, and dropping them. That selection can live on whatever durable tier the device has. Keeping the bytes is not the same as understanding them.</p>
+<p><a id="decide-what-must-stay-local"></a></p>
+<h3>Decide what must stay local</h3>
+<p>The <a href="https://www.snia.org/blog/2026/rebirth-persistent-memory">SNIA discussion of persistent memory's emerging ecosystem</a> describes <strong>CXL Type-3</strong> memory expansion and pooling, and proposed CXL-attached MRAM tiers between DRAM and NAND. Those options widen the menu for machines that can use a fabric. They do not make pooled memory the right place for every wearable or robot.</p>
+<p>Keep safety-critical context on the device that must act. Remote capacity is a fair dependency for work that can wait through a disconnect. It is a poor dependency for the next immediate decision.</p>
+<blockquote>
+<p><strong>Design boundary:</strong> Retaining an observation doesn't establish that it's correct, relevant, or still permitted to influence a decision.</p>
+</blockquote>
+<p>The <a href="https://arxiv.org/html/2606.30306v1">survey of always-on agent memory</a> separates durable state from personalization, and questions the idea that a dedicated memory store automatically improves learning. Judge retrieval precision, damage from stale memory, how fast a bad memory can be corrected, and whether the task succeeds. Retention alone is a weak score.</p>
+<p>Run the life of each record on purpose: capture, select, index, retrieve, revise, expire, audit, and delete. Raw evidence and derived summaries need separate rules. Delete the recording and keep an unsupported summary, and the summary can still steer the next decision.</p>
+<p><a id="how-durable-writes-survive-a-crash"></a></p>
+<h2>How Durable Writes Survive a Crash</h2>
+<p>A write can appear complete to an application while some of its data remains in a processor cache. CPU caches and memory controllers can also reorder writes, so the order the programmer intended isn't automatically the order that becomes durable.</p>
+<p>The <a href="https://link.springer.com/chapter/10.1007/978-1-4842-4932-1_2">persistent-memory programming guide</a> explains why software needs explicit cache write-back and ordering controls, including <strong>x86 SFENCE</strong> where appropriate. <strong>Persistence and crash consistency are different guarantees</strong>: keeping some bytes isn't enough if those bytes describe an unfinished update.</p>
+<p><a id="follow-a-deliberate-commit-protocol"></a></p>
+<h3>Follow a Deliberate Commit Protocol</h3>
+<p>A simplified durable-write sequence looks like this:</p>
+<ol>
+<li><strong>Write the new record into the persistent region.</strong> Define which fields belong to the same logical update so recovery won't mistake an incomplete record for a complete one.</li>
+<li><strong>Flush the record's relevant cache lines.</strong> This moves the affected data toward the platform's persistence domain rather than leaving durability to incidental cache eviction.</li>
+<li><strong>Apply the required ordering barrier.</strong> An instruction such as SFENCE helps enforce the ordering required by the platform and commit protocol.</li>
+<li><strong>Persist validation and commit information.</strong> A checksum or version field helps distinguish valid records, but this information also needs the protocol's required flushes and barriers before success is reported.</li>
+<li><strong>Validate records on restart.</strong> Check versions and checksums, reject incomplete updates, and reopen only consistent state.</li>
+</ol>
+<p>This is a conceptual sequence, not a substitute for the platform's programming model. A checksum written after a barrier isn't automatically durable, and a checksum alone doesn't make a multi-field update atomic.</p>
+<p><a id="understand-the-edge-device-payoff"></a></p>
+<h3>Understand the Edge-Device Payoff</h3>
+<p>Say a camera-equipped inspection device records a feature representation, a timestamp, and a reference to an observation. If power fails between those writes, the device mustn't present the reference as valid while the corresponding observation is incomplete.</p>
+<p>A recovery-friendly structure lets the device reopen committed history instead of reconstructing it from raw video or audio. The important outcome is usable state after interruption, not merely a successful write call before the interruption.</p>
+<p><strong>Endurance still needs attention.</strong> Compact append-only event records and batched metadata updates can reduce unnecessary rewriting. Engineers should evaluate wear against the actual medium and workload, rather than assume that every non-volatile memory tolerates unlimited updates.</p>
+<p><a id="physical-ai-stacks-that-need-persistent-memory"></a></p>
+<h2>Physical AI Stacks That Need Persistent Memory</h2>
+<p>A useful <strong>Physical AI technology stack</strong> has distinct responsibilities. <strong>Sensing</strong> collects camera images, microphone audio, tactile readings, and motion data; the <strong>memory layer</strong> preserves relevant context; and <strong>reasoning and actuation</strong> use that context to choose what happens next.</p>
+<p>The survey of multimodal storage and retrieval for embodied AI identifies a tension between long-term semantic coherence and real-time responsiveness. Connecting observations across modalities matters because a camera view alone may not explain a sound, a contact event, or an interrupted action.</p>
+<p><img alt="A diagram illustrating the physical AI stack including sensing, persistent memory, and actuation components." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/725c4303-62c9-4907-8aba-681378de8ac4/what-is-persistent-memory-physical-ai-stack.jpg" /></p>
+<p><strong>Episodic memory</strong> preserves specific events, while <strong>long-term knowledge</strong> preserves useful abstractions, a distinction described in the <a href="https://arxiv.org/html/2506.22355v3">review of embodied AI agents</a>. A robot may need both the record of a particular failed grasp and durable knowledge about handling that object.</p>
+<p><a id="match-the-device-to-its-memory-responsibility"></a></p>
+<h3>Match the Device to Its Memory Responsibility</h3>
+<p>These are architectural starting points, not claims that every device requires specialized persistent-memory hardware.</p>
+<p><strong>Memory needs across Physical AI devices</strong></p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>What must persist</th>
+<th>Local versus cloud split</th>
+<th>Question the memory answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Robot arm or mobile robot</td>
+<td>Camera frames, contact audio, tactile readings and motion state</td>
+<td>Durable local index with optional cloud archive</td>
+<td>Which grasp slipped before the drop?</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>Recent scenes, spoken notes and objects seen</td>
+<td>Recent context on device, compact sync</td>
+<td>Where did I last see the charger?</td>
+</tr>
+<tr>
+<td>Dashcam</td>
+<td>Rolling video, microphone audio, speed and location tags</td>
+<td>Loop buffer locally, flagged clips uploaded</td>
+<td>What happened before the horn sounded?</td>
+</tr>
+<tr>
+<td>GoPro-style action camera</td>
+<td>Long raw footage and synchronized audio</td>
+<td>Local storage with edit-time index</td>
+<td>Which clip shows the wave hitting the rock?</td>
+</tr>
+<tr>
+<td>CCTV or IoT camera</td>
+<td>Multi-camera video, motion events and audio triggers</td>
+<td>Edge recorder with central archive</td>
+<td>When did the gate open after midnight?</td>
+</tr>
+<tr>
+<td>Mobile companion app</td>
+<td>Media metadata, upload state and playback cache</td>
+<td>On-device cache with chunked uploads</td>
+<td>Which upload was interrupted and what is still missing?</td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>robot arm</strong> benefits from the sequence around a failed grasp, not just its final camera frame. <strong>Smart glasses</strong> need recent scenes and spoken notes available without assuming continuous connectivity.</p>
+<p>A <strong>DashCam</strong> needs useful pre-event history, while a <strong>GoPro-style camera</strong> may prioritize retaining long recordings until editing. Neither requirement automatically calls for memory-bus persistent hardware.</p>
+<p>For <strong>CCTV and IoT cameras</strong>, an edge recorder can preserve local continuity while a central archive serves broader review. A <strong>mobile companion app</strong> has a different responsibility: preserving upload progress so the user doesn't have to restart an interrupted transfer.</p>
+<p>Ask of every device: <strong>How long must it remember, how much must stay local, and what breaks when the connection drops?</strong> Those answers determine which kind of persistence belongs in each layer.</p>
+<p><a id="how-video-and-audio-search-serves-real-workflows"></a></p>
+<h2>How Video and Audio Search Serves Real Workflows</h2>
+<p>An advertisement editor has a long recording and needs the product close-up immediately after the presenter mentions durability. Instead of reviewing the entire shoot, the editor uses a dialogue-and-scene request to locate a candidate moment, then checks the surrounding footage before using it.</p>
+<p><strong>Advertisement video editing</strong> is a useful contrast with robotics. The editor wants a usable shot; a robot operator wants evidence that explains an action. Both benefit from connected audio and video, but their acceptance criteria differ.</p>
+<p><a id="from-creative-selection-to-operational-evidence"></a></p>
+<h3>From Creative Selection to Operational Evidence</h3>
+<p>The <a href="https://cybertizemedia.com/blog/ai/the-future-of-ad-films-how-ai-is-changing-video-production/">Cybertize Media overview of AI-assisted production</a> reports that <strong>70% of marketers use some form of AI in content creation</strong>, creative iteration cycles can be <strong>3–5 times faster</strong>, and AI-assisted post-production and visual-effects workflows may reduce costs by <strong>as much as 60%</strong>. These are industry-reported estimates, not universal benchmarks or measured benefits attributable to persistent memory.</p>
+<p>A second editing request might seek the shot with applause and a smiling audience. Audio cleanup tools that address hiss, wind noise, and reverb help make the selected material usable, but cleanup and search remain different tasks.</p>
+<p>For <strong>vision for robotics</strong>, an operator could ask for the handling episode in which a container rotated. For <strong>audio for robotics</strong>, the operator could seek the grinding sound before a motor stalled and open the matching camera view.</p>
+<p>The <a href="https://link.springer.com/article/10.1007/s44379-025-00050-y">Physical AI review of hierarchical multimodal memory</a> describes connecting video, tactile streams, and motion traces with meaningful descriptions. In a practical review, that connection helps an operator examine the action rather than interpret an isolated image.</p>
+<blockquote>
+<p>A useful result includes enough surrounding evidence for a person to judge what happened. Finding a plausible moment isn't the same as proving a cause.</p>
+</blockquote>
+<p><a id="road-security-and-mobile-review"></a></p>
+<h3>Road, Security, and Mobile Review</h3>
+<p>A fleet manager might seek a <strong>dashcam</strong> clip where a brake squeal preceded a near miss. A <strong>CCTV or video-surveillance</strong> investigator might narrow a recording to candidate segments involving a person, a vehicle, or an impact sound, then verify the sequence.</p>
+<p>For a mobile application, the same workflow must remain understandable across playback, interrupted connectivity, and resumed sessions. Kotlin Android, Flutter, and iOS developers should test those user journeys alongside the query experience.</p>
+<p>The <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal Visual Video Search SDK listing</a> offers a product-evaluation starting point for developers exploring this application layer. Keep its role distinct from hardware persistence.</p>
+<p>Match each workflow to the input people have: <strong>text, image, voice, or environment state</strong>. For multimodal audio and multimodal video, the practical request often has the same shape: find the contact sound before the failure, then open the associated visual evidence.</p>
+<p><a id="pain-points-teams-face-and-how-to-reduce-them"></a></p>
+<h2>Pain Points Teams Face and How to Reduce Them</h2>
+<p><strong>Half-written records after a restart</strong> are especially damaging because an application may confidently use inconsistent history. Treat restart safety as a release requirement: the device should either recognize a committed update or reject the incomplete one.</p>
+<p>A device can retain its bytes and still fail this test. Recovery correctness depends on the application's update protocol as well as the storage medium.</p>
+<p><img alt="A comparison showing data loss risks without persistent memory versus data recovery benefits with persistent memory technology." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/b8e09388-da17-43eb-8573-57fd60ef8337/what-is-persistent-memory-data-management.jpg" /></p>
+<p><a id="pair-each-symptom-with-an-engineering-response"></a></p>
+<h3>Pair Each Symptom With an Engineering Response</h3>
+<ul>
+<li><strong>Slow active queries:</strong> Keep frequently used vectors and query metadata in DRAM, and measure the complete interaction rather than storage access alone.</li>
+<li><strong>Wear from repeated updates:</strong> Batch metadata changes and avoid rewriting unchanged embeddings or other derived representations.</li>
+<li><strong>Sensor timing drift:</strong> Use a shared time reference for camera, microphone, and motion observations, while recording uncertainty where synchronization isn't exact.</li>
+<li><strong>Unbounded storage growth:</strong> Set retention by modality and usually expire bulky raw media first, subject to evidence-preservation requirements.</li>
+<li><strong>Stale history after reconnecting:</strong> Version durable state and make offline behavior explicit, including when an answer may omit newer information.</li>
+<li><strong>Observations retained beyond consent:</strong> Support correction and deletion across recordings, derived summaries, synchronized copies, and relevant backups.</li>
+<li><strong>Fragmented integrations:</strong> Standardize lifecycle and error-handling contracts across Swift, Kotlin, Flutter, and embedded Linux before adding more devices.</li>
+</ul>
+<p><a id="distinguish-a-local-fix-from-an-architectural-flaw"></a></p>
+<h3>Distinguish a Local Fix From an Architectural Flaw</h3>
+<p>Some problems fit a focused development sprint. A missing upload-resume indicator, inconsistent error handling, or an absent retention setting may have a contained fix once the underlying architecture supports it.</p>
+<p>Others require redesign. If the device can't distinguish a complete update from an interrupted one, adding a retry button won't establish consistency. If every immediate query waits for an unavailable network service, interface polish won't provide offline operation.</p>
+<p>Assign an owner and an acceptance test to each pain point. For deletion, verify that the observation no longer appears through any supported access path; for reconnect behavior, test conflicting updates rather than only a clean reconnection.</p>
+<p><a id="choose-the-memory-layer-your-device-needs"></a></p>
+<h2>Choose the Memory Layer Your Device Needs</h2>
+<p>Choose the memory layer by the failure you need to prevent, not by the label on a component. A mobile editor may primarily need durable upload state, while an autonomous device may need recent operational context available without a network.</p>
+<p>Specialized hardware is justified only when its advantages matter to the workload. Software-state persistence and meaningful recall still require application work, regardless of which medium holds the bytes.</p>
+<p><a id="run-a-device-level-checklist"></a></p>
+<h3>Run a Device-Level Checklist</h3>
+<ol>
+<li><strong>List what must survive a restart.</strong> Separate recent observations, indexes, task progress, and upload state from information that's safe to reconstruct.</li>
+<li><strong>Keep active retrieval data in DRAM.</strong> Identify the working set needed during normal operation rather than treating all retained history as equally urgent.</li>
+<li><strong>Match the durable tier to the device.</strong> Use the device's connectivity, power constraints, and recovery responsibilities to choose local, pooled, or remote resources.</li>
+<li><strong>Set retention and deletion rules by modality.</strong> Review raw media first, then decide whether derived records remain justified when their supporting evidence expires.</li>
+<li><strong>Test interrupted writes on development hardware.</strong> Cut power during updates, verify recovery correctness, and measure query latency after restart, energy per indexed minute, and bandwidth saved.</li>
+</ol>
+<p>For a smart-glasses prototype, start with a bounded recent-context window containing scenes and spoken notes. Choose that window as an explicit product decision, then test whether the wearer can retrieve useful context after a restart and without connectivity.</p>
+<blockquote>
+<p><strong>Prototype criterion:</strong> A vendor claim is a hypothesis until the complete workflow passes on your hardware.</p>
+</blockquote>
+<p>Start with a small, representative collection rather than an unrestricted recording archive. Include missing audio, interrupted sessions, corrected observations, and deletion requests so the prototype tests the memory experience, not just a successful demonstration.</p>
+<hr />
+<p>For smart glasses, we at V-Modal AI give devices a visual memory they can query anytime. Visit <a href="https://github.com/v-modal">V-Modal AI</a> to review our public repositories and example code, then prototype a recent-context workflow and test its recovery behavior before committing to a design.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
