@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>What Is a Vector Database and How Multimodal Search Works</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>What Is a Vector Database and How Multimodal Search Works</h1>
+    <p>A vector database stores numerical representations of content, called embeddings, and returns items that are similar in meaning, even when they share no words with the query. It is a search layer for meaning rather than a filing cabinet for filenames, and it is what now lets a phone, a dashcam or a robot find one specific moment inside hours of footage.</p>
+<p>It's late, and you know the clip exists. A van reversed into the loading bay, the driver said something, and the whole exchange lasted maybe twenty seconds somewhere inside a nine-hour file. You open the folder, sort by date, and start dragging the scrub bar.</p>
+<p>That scene repeats every week across security teams, fleet managers, robotics engineers and mobile developers. The footage is there. The moment is in it. Nobody can get to it without watching everything, and nobody has time to watch everything.</p>
+<p>The confusion usually starts with the word "database". People picture rows, columns and a query language, then wonder where the meaning lives. This walkthrough starts with what the system stores, moves through how a dashcam clip becomes searchable, and then shows why the same idea matters for CCTV, robots, smart glasses and the apps on your phone. It also covers where the approach breaks down, because it does.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#what-a-vector-database-stores-and-returns">What a Vector Database Stores and Returns</a></li>
+<li><a href="#how-video-audio-and-images-become-searchable-vectors">How Video, Audio and Images Become Searchable Vectors</a></li>
+<li><a href="#what-to-record-at-ingestion">What to record at ingestion</a></li>
+<li><a href="#pain-points-teams-face-searching-video-and-audio">Pain Points Teams Face Searching Video and Audio</a></li>
+<li><a href="#multimodal-video-and-audio-search-across-devices">Multimodal Video and Audio Search Across Devices</a></li>
+<li><a href="#how-physical-ai-robotics-and-media-search-differ">How Physical AI, Robotics and Media Search Differ</a></li>
+<li><a href="#two-short-cases">Two short cases</a></li>
+<li><a href="#dashcam-cctv-and-video-surveillance-in-practice">Dashcam, CCTV and Video Surveillance in Practice</a></li>
+<li><a href="#what-vector-search-cannot-do-on-its-own">What Vector Search Cannot Do on Its Own</a></li>
+<li><a href="#demos-and-live-operations-are-different-systems">Demos and live operations are different systems</a></li>
+<li><a href="#run-a-first-multimodal-search-pilot">Run a First Multimodal Search Pilot</a></li>
+</ul>
+<p><a id="what-a-vector-database-stores-and-returns"></a></p>
+<h2>What a Vector Database Stores and Returns</h2>
+<p>A vector database keeps a <strong>numerical representation of content</strong>, called an embedding, next to the ordinary details you'd expect: a timestamp, a device name, a camera identifier. What changes is how it answers a query. It doesn't ask whether your words match the stored words. It asks which stored items sit closest in meaning to what you described.</p>
+<p>The library comparison makes this concrete. A keyword catalogue is an alphabetical list of titles, which is excellent when you know the exact book you want. A shelf arranged by subject is different. Books about bridges sit together whether they're called "Crossings", "Spans" or "Structural Engineering", and nobody wrote those titles to be found side by side. The arrangement did the work.</p>
+<p>An embedding is that arrangement in numeric form. It's a list of numbers that captures what an item is about, whether the item is a sentence, a photo, a sound clip or a single frame of video. Your query becomes the same kind of list, and the database returns the stored items whose lists are nearest to yours.</p>
+<p>Say you type <strong>"a van blocking the loading bay"</strong>. The clip that wins was uploaded as "dock area Tuesday" and carries no tag mentioning a van, a bay or blocking. It comes back anyway, because the content itself got encoded, not the label someone typed in a hurry. A <a href="https://dl.acm.org/doi/10.1007/s00778-024-00864-x">2024 survey in The VLDB Journal</a> describes these systems as storing and retrieving high-dimensional representations that encode the semantic or perceptual character of text, images, audio, video and sensor readings, then ranking records by a similarity measure instead of exact keyword matches.</p>
+<p><img alt="A diagram explaining how a vector database stores embeddings and ranks content based on similarity." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/3a9f0555-49d9-4ea6-8242-6a1adf0d5591/what-is-a-vector-database-vector-database.jpg" /></p>
+<p>The comparison below is the one worth keeping on a sticky note, because most failed search projects pick the wrong row.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>What it matches</th>
+<th>Example query</th>
+<th>Handles audio and video</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keyword search</td>
+<td>Exact or near-exact words</td>
+<td>"red truck near the gate" only finds clips labelled with those words</td>
+<td>Only through text tags or transcripts</td>
+</tr>
+<tr>
+<td>Metadata filter in a standard database</td>
+<td>Fields such as camera ID, date and duration</td>
+<td>"Camera 4 on 3 May"</td>
+<td>Only if someone entered that metadata by hand</td>
+</tr>
+<tr>
+<td>Vector database</td>
+<td>Meaning and similarity across embeddings</td>
+<td>"a delivery van blocking the loading bay at dusk"</td>
+<td>Yes, once audio and video are converted to embeddings</td>
+</tr>
+</tbody>
+</table>
+<p>That last row is why the category exists at all. Similarity search is paired with ordinary database work: storage that survives a restart, updates when new footage arrives, metadata management, and filtering so a query can be restricted to one camera or one afternoon.</p>
+<blockquote>
+<p><strong>Practical rule:</strong> if your query contains a serial number, a licence plate or a camera ID, keep an exact filter in the pipeline. Similarity alone will hand you something nearby and confident.</p>
+</blockquote>
+<p>Before moving on, write three plain-language queries for footage you own. Something like "the moment the forklift clipped the pallet" or "someone shouting near the till". Then mark which row of the table would find each one today.</p>
+<p><a id="how-video-audio-and-images-become-searchable-vectors"></a></p>
+<h2>How Video, Audio and Images Become Searchable Vectors</h2>
+<p>Take a <strong>40-minute dashcam file</strong> from a morning delivery run. As it stands it's an opaque blob. Nothing in it is addressable until it gets broken down.</p>
+<p>The file is split into frames and audio segments. Each piece goes through a model suited to its media type, so visual content and sound get handled by different encoders that produce comparable representations. Timestamps stitch the two back together, which is how a spoken warning stays attached to the second it referred to rather than floating free in a transcript nobody can align.</p>
+<p>Every stored item keeps its <strong>timestamp, device or camera ID, location and source identifier</strong>, so a result points at a moment rather than a whole file. That detail is what separates a usable memory layer from a search box that returns filenames. A <a href="https://arxiv.org/html/2401.08281">survey of embedding systems for physical AI</a> makes the same point: each searchable event should carry its timestamp, modality, device, spatial context and source identifier, with metadata constraints doing the work that similarity can't.</p>
+<p><img alt="A diagram illustrating how video and audio data are converted into searchable embeddings for cloud storage." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/64483d81-a60b-4434-9fc6-2a5084719a10/what-is-a-vector-database-video-search.jpg" /></p>
+<p>Here's the payoff. The driver says <strong>"watch the left lane"</strong> two seconds before a horn sounds. A query for that exchange returns a segment running from <strong>14:02:10 to 14:02:25</strong>, video and audio together, playable in one click. Nobody tagged it. Nobody transcribed it. The pairing of speech and sound did the work.</p>
+<p>The model doing the encoding largely sets the ceiling on result quality. Two clips, one of a person holding a tool and one of a tool falling, may land close together if the model doesn't separate pose from motion. Test candidate models against your own footage and your own hard queries before you trust a vendor demo, because a demo is chosen to look good.</p>
+<p><a id="what-to-record-at-ingestion"></a></p>
+<h3>What to record at ingestion</h3>
+<ul>
+<li><strong>Timestamp and duration:</strong> the exact span, not just the file's start time.</li>
+<li><strong>Device or camera ID:</strong> so a result can be traced to a source and filtered later.</li>
+<li><strong>Media type:</strong> video, audio, still image or sensor stream, recorded per item.</li>
+<li><strong>Location and spatial context:</strong> GPS fix, camera position, or the room a device sits in.</li>
+<li><strong>Retention class:</strong> how long this item may be kept and who is allowed to search it.</li>
+</ul>
+<p><a id="pain-points-teams-face-searching-video-and-audio"></a></p>
+<h2>Pain Points Teams Face Searching Video and Audio</h2>
+<p>Here's the uncomfortable part. You don't have a search problem, you have eight problems wearing one coat, and each one has a different fix.</p>
+<ol>
+<li><strong>Manual scrubbing that never ends.</strong> A security team reviews 40 hours of CCTV to find one event, and the event may not even be in the 40 hours they picked.</li>
+<li><strong>Tags that miss what mattered.</strong> Nobody tagged "forklift near pedestrians" when the footage was uploaded, because nobody knew that would be the question three months later.</li>
+<li><strong>Audio and video in separate tools.</strong> The transcript lives in one system, the frames in another, and the two can't be lined up by the time someone needs them together.</li>
+<li><strong>Upload friction on phones.</strong> Large files, interrupted connections and battery drain turn a five-minute capture into a twenty-minute ordeal, and users abandon it.</li>
+<li><strong>Devices that are offline by design.</strong> Dashcams and robots spend a shift without a reliable cloud link, so anything that only works when connected misses most of the day.</li>
+<li><strong>Retention and privacy limits.</strong> Rules decide how long footage may be kept and who may search it, and those rules are usually written after the system is built.</li>
+<li><strong>Volume that makes review impossible.</strong> IBM reported in 2025 that its RH20T robotics dataset held more than <strong>110,000 robot sequences</strong> across roughly <strong>150 tasks</strong>, with force, audio and tactile signals, and that it collected more than <strong>100,000 hours</strong> of real-world robotics data that year, per <a href="https://www.ibm.com/think/news/the-data-gap-holding-back-robotics">IBM's account of the robotics data gap</a>. If a single lab generates that much in a year, a fleet generates more.</li>
+<li><strong>Integration cost across platforms.</strong> Android, iOS, Flutter and embedded Linux each bring their own file handling, permissions and background limits, and the search feature is rarely the hard part.</li>
+</ol>
+<blockquote>
+<p><strong>Do this now:</strong> score each of the eight from 1 to 5 for your own workflow. Whatever scores highest should be the thing you test first, not the thing that's easiest to demo.</p>
+</blockquote>
+<p>The 2025 robotics numbers are the ones that reframe the argument. Manual review doesn't degrade gracefully as recordings multiply, it collapses. A reviewer who could scan four hours in a morning cannot scan four hundred, and no amount of process discipline fixes that arithmetic.</p>
+<p><a id="multimodal-video-and-audio-search-across-devices"></a></p>
+<h2>Multimodal Video and Audio Search Across Devices</h2>
+<p>Device teams rarely work with a single stream anymore. A <strong>2026 survey of visual and physical AI teams</strong> found that <strong>68% work with at least three data modalities</strong> and only <strong>6% use one</strong>, with images in 92% of workflows, video in 63%, time-series or IMU data in 42%, 3D point clouds, meshes or LiDAR in 38% and audio in 25%, according to the <a href="https://voxel51.com/whitepapers/state-of-physical-ai-2026">State of Physical AI 2026 report</a>. The same survey put application shares at 40% for tracking, 27% for 3D reconstruction and world models, 25% for pose estimation and 20% for vision-language-action robotics models.</p>
+<p>What that means in practice: a robot has to connect what it sees with what it hears and how its body moved, because the spoken instruction, the detected object and the IMU jolt belong to one event. Audio is the least common modality in that list and often the most informative, since a collision sound or an abnormal motor whine is exactly the thing no one thought to tag.</p>
+<p>The device table is where the differences bite.</p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>What it captures</th>
+<th>Sample search</th>
+<th>Main constraint</th>
+<th>Common stack</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Smartphone companion app</td>
+<td>Camera roll, live preview and voice notes</td>
+<td>"the moment I said the parking code"</td>
+<td>Intermittent upload of large files</td>
+<td>Kotlin Android, Swift iOS or Flutter</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>First-person video and microphone</td>
+<td>"where I left the keys"</td>
+<td>Battery and bandwidth limits</td>
+<td>Mobile SDK on a companion phone</td>
+</tr>
+<tr>
+<td>Dashcam</td>
+<td>Front and cabin video, GPS and impact events</td>
+<td>"hard braking near the school zone"</td>
+<td>Mostly offline, storage on an SD card</td>
+<td>Embedded Linux or companion app</td>
+</tr>
+<tr>
+<td>GoPro-style action camera</td>
+<td>High-resolution video and audio</td>
+<td>"the jump at the 12-minute mark"</td>
+<td>Very large files and slow uploads</td>
+<td>Mobile app with chunked upload</td>
+</tr>
+<tr>
+<td>CCTV and IP camera</td>
+<td>Continuous multi-camera video and audio</td>
+<td>"a person entering after hours"</td>
+<td>Retention rules and edge bandwidth</td>
+<td>Edge hub with server-side processing</td>
+</tr>
+<tr>
+<td>Robot or edge hub</td>
+<td>Camera, microphone, IMU and LiDAR streams</td>
+<td>"arm hit the bin during the grasp"</td>
+<td>Bounded hardware and disconnected operation</td>
+<td>Embedded Linux with a local memory layer</td>
+</tr>
+</tbody>
+</table>
+<p>Three patterns show up across every row. <strong>Upload is the fragile step</strong> on anything battery-powered, so chunked transfers with real progress and cancellation matter more than raw query speed. <strong>Offline operation is normal</strong>, not an edge case, on dashcams and robots. And <strong>the query is usually spoken in the user's own words</strong>, which is precisely where keyword search gives up.</p>
+<p>Native mobile integration is a solved problem on Android if you pick the right pieces. V-Modal AI publishes its Android SDK, <code>com.vmodal.vmodal-sdk-android</code>, in the <code>v-modal/vmodal_sdk_android</code> repository, which is one example of a native Kotlin route rather than a web wrapper. Developers weighing the options often start from <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">a listing of the visual video search SDK</a> before reading the code.</p>
+<p>Pick the row closest to your own product, then write down its three hardest constraints. Those constraints, not the feature list, decide what you can ship.</p>
+<p><a id="how-physical-ai-robotics-and-media-search-differ"></a></p>
+<h2>How Physical AI, Robotics and Media Search Differ</h2>
+<p>Physical AI needs a wider stack than ordinary software because it joins a digital brain to a physical body. A <a href="https://cset.georgetown.edu/wp-content/uploads/CSET-Physical-AI.pdf">Georgetown Center for Security and Emerging Technology analysis</a> puts simulation, computer vision, data science, semiconductors and multimodal foundation models in the brain layer, with sensors, batteries, actuators and more chips in the body layer. Humanoid robots typically take input from stereo or depth cameras, force and torque sensors, inertial measurement units, tactile sensors and microphones, while autonomous mobile robots lean on LiDAR, cameras, proximity sensors and wheel encoders.</p>
+<p>The economics explain why searchable memory gets treated as infrastructure rather than a feature. That same analysis gives indicative system costs of roughly <strong>$50,000 to $500,000 for humanoid robots</strong>, <strong>$20,000 to $150,000 for industrial robots</strong> and <strong>$15,000 to $80,000 for AMRs</strong>. At those prices, a device that can't recall what it saw last shift is a device with an unresolved defect, not a device with a missing convenience.</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Main inputs</th>
+<th>Typical search question</th>
+<th>Stack layers that matter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physical AI</td>
+<td>Cameras, microphones, IMU, LiDAR, tactile and actuator states</td>
+<td>"which robot pose came before the drop?"</td>
+<td>Brain layer (models, vision, data) plus body layer (sensors, actuators)</td>
+</tr>
+<tr>
+<td>Robotics</td>
+<td>Demonstration video, grasp audio, force and torque logs</td>
+<td>"show every failed grasp with a collision sound"</td>
+<td>Sensors plus edge memory, often offline</td>
+</tr>
+<tr>
+<td>Media content</td>
+<td>Ad footage, long-form video, stock clips, voice-over audio</td>
+<td>"find shots of a family laughing outdoors"</td>
+<td>Cloud indexing, editing tools, catalogue APIs</td>
+</tr>
+</tbody>
+</table>
+<p><a id="two-short-cases"></a></p>
+<h3>Two short cases</h3>
+<p>An advertising editor cutting a product launch has <strong>300 clips</strong> across three shoot days. The brief changes on a Friday: find every shot of the product in hand, and match each voice-over line to the footage it describes. Keyword tags were written by a different team for a different cut. Meaning-based retrieval gets the editor a shortlist by lunchtime, and the editor still makes every final call.</p>
+<p>A robotics engineer debugging grasp failures wants every attempt where a <strong>collision sound</strong> appears in the logs, then the force readings and the frames from the two seconds before it. That's one query across three modalities that no single tool in the stack answers on its own, and it's the reason retrieval has to preserve the relationships between video, audio, tactile and kinematic evidence.</p>
+<p>Which of those three domains eats the most manual review in your own work? In practice, it's the one with the least glamorous tooling, and that's usually where a pilot pays back fastest.</p>
+<p><a id="dashcam-cctv-and-video-surveillance-in-practice"></a></p>
+<h2>Dashcam, CCTV and Video Surveillance in Practice</h2>
+<p>The market signal is blunt. A <a href="https://www.fortunebusinessinsights.com/physical-ai-market-119097">2025 physical-AI market analysis</a> reported that robotics accounted for <strong>46.9% of the physical-AI market</strong>, while the vision-AI and smart-spaces segment was projected to grow at a <strong>30.2% compound annual growth rate</strong>, built on AI cameras, computer vision, edge AI and smart monitoring. Physical-world search sits at the meeting point of robot adoption and camera infrastructure, not in the text-search aisle.</p>
+<p><img alt="An infographic showing how video surveillance devices like cameras and mobiles feed into vector search systems." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/d8976349-b3db-4333-9ad4-d337df23be94/what-is-a-vector-database-video-surveillance.jpg" /></p>
+<p>Two workflows show what changes.</p>
+<p><strong>The fleet manager with 50 vans.</strong> One shift produces 50 files of several hours each. Instead of reviewing footage, the manager searches the shift for hard braking and horn sounds, gets a list of time ranges, and opens only those. The flagged segments are candidates, so a human confirms each one before it becomes a coaching note or an insurance document. What used to be a full day of scrubbing becomes an afternoon of judgement calls.</p>
+<p><strong>The security operator with 16 cameras.</strong> A query for "person climbing the fence" or "unattended bag" returns time ranges per camera rather than an hour of playback from each. That's more footage than any operator could watch in a shift, and no operator should be asked to.</p>
+<p>Three rules keep this honest.</p>
+<blockquote>
+<p><strong>Search proposes, a person disposes.</strong> Treat every returned segment as a lead to verify, not a finding. Build the review step into the workflow so nobody forwards an unchecked clip.</p>
+</blockquote>
+<p><strong>Set retention before you need it.</strong> Deleted footage cannot be found, and access logs decide who was allowed to look. Write the retention period, the access list and the consent basis into the system configuration, then test that a search respects them.</p>
+<p><strong>Measure the change instead of asserting it.</strong> Track three representative incidents and record the minutes spent locating them before search and after. Compare totals, not impressions.</p>
+<p>For CCTV specifically, the value isn't a prettier interface. It's that an operator can ask a question in the language they'd use to describe the incident to a colleague, and get a shortlist back.</p>
+<p><a id="what-vector-search-cannot-do-on-its-own"></a></p>
+<h2>What Vector Search Cannot Do on Its Own</h2>
+<p>The belief worth challenging is that a vector database understands meaning. It doesn't. It returns mathematical neighbours, and the quality of those neighbours is bounded by the model that produced the embeddings.</p>
+<p>A clip of <strong>"a tool falling"</strong> and a clip of <strong>"a person holding a tool"</strong> can land close together if the representation doesn't separate pose from motion. Negation is worse. Ask for "worker without a helmet" and you may get every worker in a helmet, because the absence of an object is a hard thing to encode. Order matters too, and so does identity: "the red van, not the blue one" is a distinction the system may flatten.</p>
+<p>Research on retrieval failures makes the same case, arguing that many apparent index failures are really representation-side limits, and that single-vector retrieval is constrained by embedding dimensionality in ways standard benchmarks hide, as an <a href="https://nips.cc/virtual/2026/loc/sydney/poster/139354">ICLR 2026 poster on retrieval limits</a> sets out. The practical lesson for a team testing this: don't ask whether the database is good. Ask whether your embeddings preserve the distinctions your domain cares about, then prove it with hard queries.</p>
+<p><a id="demos-and-live-operations-are-different-systems"></a></p>
+<h3>Demos and live operations are different systems</h3>
+<p>Benchmarks often use static collections and prebuilt indexes, while live footage needs new recordings to become searchable almost immediately, filters on camera ID and time range, and steady behaviour during continuous capture. A <a href="https://dl.acm.org/doi/10.1145/3802125">2025 benchmark analysis of vector data management</a> identifies exactly those gaps: simple low-dimensional test data, random metadata filters, and no unified end-to-end metric, none of which resembles a working deployment.</p>
+<blockquote>
+<p>The fastest system on a leaderboard may be the wrong choice for a dashcam that must index a shift while the vehicle is still moving.</p>
+</blockquote>
+<p>Combine similarity with exact filters, because identifiers and safety conditions need precise matching, not a near miss. Respect edge limits: intermittent connectivity, bounded storage on dashcams and robots, and battery draw on smart glasses. Retrieval quality is something you measure on your own footage, not something you assume from a specification.</p>
+<p><a id="run-a-first-multimodal-search-pilot"></a></p>
+<h2>Run a First Multimodal Search Pilot</h2>
+<p>A pilot that produces a decision beats a pilot that produces a demo. This one takes a single workflow and a week.</p>
+<ol>
+<li><strong>Choose one workflow.</strong> Dashcam review, CCTV event search, a mobile video catalogue or robot audio review. One, not four.</li>
+<li><strong>Write 20 real queries</strong> in the words your users use. At least five should be hard cases: event order, negation, identity, cause and effect.</li>
+<li><strong>Record the expected answer</strong> for each query as a time segment, so "correct" becomes checkable rather than debatable.</li>
+<li><strong>Time the current process first.</strong> Use the three-incident baseline and note minutes per incident before any new tooling touches the workflow.</li>
+<li><strong>Run the same 20 queries against the pilot</strong> and log two numbers per query: whether the correct segment appeared in the top results, and how long the first result took to appear.</li>
+<li><strong>Confirm each query returns the right moment</strong> before adding a second camera, device or site. Scaling a wrong result just multiplies it.</li>
+</ol>
+<p>Then decide from the measurements. If the correct segment shows up reliably and the time per incident drops, extend the test to more devices. If it shows up sometimes, widen the query set before spending more. If it doesn't show up at all, the problem is upstream of the database.</p>
+<blockquote>
+<p><strong>Write the decision rule before you start.</strong> "We extend if 16 of 20 queries return the right segment in the top three and the first result appears within a few seconds" is a rule. "We'll see how it feels" isn't.</p>
+</blockquote>
+<p>Documentation and access questions have simple answers. Our developer hub is at v-modal.com/developers, API keys are requested through the contact page on v-modal.com, and the team runs a developer community chat on Discord if you'd rather ask a question directly than read a page.</p>
+<hr />
+<p>V-Modal AI builds a Visual Memory Layer for Physical AI, a search layer that indexes multimodal video and audio on devices and edge hardware so a robot, a dashcam or a pair of smart glasses can recall a specific moment from continuous capture. If your pilot involves finding one event inside hours of footage, start with the SDKs and example code in the <a href="https://github.com/v-modal">V-Modal AI GitHub organization</a> and test them against the twenty queries you just wrote.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
