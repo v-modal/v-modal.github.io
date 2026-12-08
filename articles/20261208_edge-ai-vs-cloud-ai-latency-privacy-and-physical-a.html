@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Edge AI vs Cloud AI: Latency, Privacy and Physical AI</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Edge AI vs Cloud AI: Latency, Privacy and Physical AI</h1>
+    <p>Your camera app works on office Wi-Fi, but the field test tells a different story. Uploads stall, the phone gets hot, and a user asks for an earlier moment that hasn't reached the server yet. Meanwhile, the robotics team needs an answer while the machine is moving, not after a remote request finishes.</p>
+<p>The <strong>edge AI vs cloud AI</strong> decision starts there. Latency matters, but so do <strong>battery budget, lifecycle energy and memory authority</strong>, meaning which system owns the reliable record of what happened. A useful architecture must answer quickly, preserve history through failures and avoid spending more energy moving information than the application can afford.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#edge-ai-vs-cloud-ai-at-a-glance">Edge AI vs Cloud AI at a Glance</a></li>
+<li><a href="#edge-ai-vs-cloud-ai-across-six-decision-criteria">Edge AI vs cloud AI across six decision criteria</a></li>
+<li><a href="#latency-and-connectivity-limits-for-robots-and-cameras">Latency and Connectivity Limits for Robots and Cameras</a></li>
+<li><a href="#measure-the-connection-not-its-marketing-label">Measure the connection, not its marketing label</a></li>
+<li><a href="#test-the-slow-tail-and-the-outage">Test the slow tail and the outage</a></li>
+<li><a href="#privacy-bandwidth-and-battery-costs-compared">Privacy, Bandwidth and Battery Costs Compared</a></li>
+<li><a href="#match-the-accelerator-to-sustained-work">Match the accelerator to sustained work</a></li>
+<li><a href="#account-for-the-whole-searchable-lifecycle">Account for the whole searchable lifecycle</a></li>
+<li><a href="#physical-ai-stack-and-where-each-layer-runs">Physical AI Stack and Where Each Layer Runs</a></li>
+<li><a href="#place-the-responsibilities-explicitly">Place the responsibilities explicitly</a></li>
+<li><a href="#decide-who-owns-remembered-events">Decide who owns remembered events</a></li>
+<li><a href="#use-cases-from-dashcams-to-advertisement-video">Use Cases From Dashcams to Advertisement Video</a></li>
+<li><a href="#match-the-split-to-the-users-task">Match the split to the user's task</a></li>
+<li><a href="#search-operational-history-or-reusable-media">Search operational history or reusable media</a></li>
+<li><a href="#pain-points-teams-hit-and-how-to-fix-them">Pain Points Teams Hit and How to Fix Them</a></li>
+<li><a href="#pair-each-failure-with-an-acceptance-check">Pair each failure with an acceptance check</a></li>
+<li><a href="#treat-continuity-as-a-product-requirement">Treat continuity as a product requirement</a></li>
+<li><a href="#choose-your-architecture-before-you-build">Choose Your Architecture Before You Build</a></li>
+<li><a href="#default-to-hybrid-then-prove-the-split">Default to hybrid, then prove the split</a></li>
+</ul>
+<p><a id="edge-ai-vs-cloud-ai-at-a-glance"></a></p>
+<h2>Edge AI vs Cloud AI at a Glance</h2>
+<p><strong>Edge AI runs inference on a device or nearby gateway; cloud AI sends captured video, audio or sensor information to remote compute and returns a result.</strong> Neither wins across every workload. Choose placement for each decision, not for the application as a whole.</p>
+<p><a id="edge-ai-vs-cloud-ai-across-six-decision-criteria"></a></p>
+<h3>Edge AI vs cloud AI across six decision criteria</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Edge AI</th>
+<th>Cloud AI</th>
+<th>Choose when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Latency</td>
+<td>Local, no network round trip per request</td>
+<td>Network round trip added to every request</td>
+<td>Reactions must happen during an event</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>Raw camera and audio can stay on or near the device</td>
+<td>Uploaded raw streams leave the device and may remain in remote storage</td>
+<td>Footage is personal, sensitive or regulated</td>
+</tr>
+<tr>
+<td>Connectivity</td>
+<td>Local functions keep working through outages</td>
+<td>Depends on link quality and availability</td>
+<td>Vehicles, remote sites or tunnels interrupt connectivity</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Hardware, battery and update costs</td>
+<td>Bandwidth, storage and per-request compute</td>
+<td>Cloud suits low or bursty volumes; assess local processing for continuous capture</td>
+</tr>
+<tr>
+<td>Scalability</td>
+<td>Limited by device memory, power and heat</td>
+<td>Elastic compute and centralised storage</td>
+<td>Searches span many devices or long archives</td>
+</tr>
+<tr>
+<td>Robotics suitability</td>
+<td>Obstacle avoidance and motion control</td>
+<td>Planning, training and fleet analytics</td>
+<td>Most robots need both sides</td>
+</tr>
+</tbody>
+</table>
+<p>Read these as <strong>defaults, not verdicts</strong>. A DashCam warning belongs close to capture, while an investigator searching footage across a camera fleet needs central coordination. A nearby powered gateway can also be the better edge target than forcing everything onto a battery-powered camera.</p>
+<p>Commercial growth doesn't settle the engineering choice. <a href="https://www.globenewswire.com/news-release/2025/09/10/3147602/0/en/edge-ai-market-size-to-surpass-usd-143-06-billion-by-2034-driven-by-real-time-decision-making-and-low-latency-demand.html">Precedence Research's edge-AI market forecast</a> valued the global market at <strong>$21.19 billion in 2024</strong> and projects it to exceed <strong>$143.06 billion by 2034</strong>. That's a projection about a market, not evidence that a particular model will fit your device.</p>
+<blockquote>
+<p><strong>Placement rule:</strong> Put the decision where its deadline, information access and failure conditions can all be satisfied.</p>
+</blockquote>
+<p>Before committing, write down what happens when each side becomes unavailable. Can the device still warn, record and retrieve? Can the cloud distinguish missing footage from footage containing no relevant event? Those questions expose architectural gaps that a successful inference demo won't reveal.</p>
+<p>The defaults also flip with operating conditions. A plugged-in CCTV gateway can sustain work that smart glasses can't, and a local archive that works for an individual device may be inadequate for a fleet-wide investigation.</p>
+<p><a id="latency-and-connectivity-limits-for-robots-and-cameras"></a></p>
+<h2>Latency and Connectivity Limits for Robots and Cameras</h2>
+<p>Typical ranges cited in <a href="https://intechhouse.com/blog/edge-ai-vs-cloud-ai-for-real-time-vision-latency-privacy-bandwidth">Intechhouse's real-time vision comparison</a> put edge inference around <strong>10–50 milliseconds</strong> and cloud inference around <strong>100–500 milliseconds</strong>, while alternative estimates cited there give <strong>10–100 milliseconds</strong> for edge and <strong>at least 50 milliseconds</strong>, with greater variability, for cloud. These aren't universal benchmarks or application guarantees.</p>
+<p><img alt="A comparison chart showing lower latency for edge AI inference compared to higher latency cloud AI inference." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/5139fbc8-7206-44e6-9563-bc11a37044e9/edge-ai-vs-cloud-ai-latency-comparison.jpg" /></p>
+<p>For <strong>Vision for Robotics</strong>, the deadline comes from motion. Obstacle avoidance can't wait for a variable remote response, and an AI model shouldn't replace an independently engineered safety mechanism. A DashCam can flag a near-collision or unusual sound locally; CCTV can issue an on-site alert while forwarding selected evidence for review.</p>
+<p><a id="measure-the-connection-not-its-marketing-label"></a></p>
+<h3>Measure the connection, not its marketing label</h3>
+<p>The <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=934390">NIST edge–cloud study</a> modeled the following connection profiles and reported one workload partition reaching <strong>0.237 seconds end-to-end while transferring 0.785 MB</strong> across edge and cloud resources. Those are modeled profiles and a workload-specific result, not promises for your network.</p>
+<p><strong>Measured connection profiles for upstream video</strong></p>
+<table>
+<thead>
+<tr>
+<th>Connection type</th>
+<th>Upload speed</th>
+<th>Latency</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3G</td>
+<td>1.6 Mbps</td>
+<td>67 ms</td>
+</tr>
+<tr>
+<td>4G</td>
+<td>12.4 Mbps</td>
+<td>55 ms</td>
+</tr>
+<tr>
+<td>Wired fiber</td>
+<td>20 Mbps</td>
+<td>20 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Continuous video can exceed the upstream capacity of the slowest profile. Even fiber adds network delay to a remote request, before accounting for capture, encoding, queuing, inference and presentation. The placement of work affects both transfer volume and total response time.</p>
+<p><a id="test-the-slow-tail-and-the-outage"></a></p>
+<h3>Test the slow tail and the outage</h3>
+<p>Measure <strong>p50 and p95 end-to-end latency</strong> on the links users encounter. Include busy-network conditions, connection changes and interrupted uploads, rather than measuring only a model running on an idle accelerator.</p>
+<p>For vehicles, tunnels and remote sites, specify which alerting, recording and local indexing functions must remain available without a connection. Display incomplete remote coverage explicitly instead of presenting it as an empty search result.</p>
+<p>Edge execution still has hard limits. Smaller models may be less capable, CPU/GPU/NPU memory is constrained, and heat or battery limits can prevent sustained inference. Updates across Android, iOS, embedded Linux, camera firmware and smart-glasses hardware also require target-specific testing. Removing the network dependency doesn't remove operational complexity.</p>
+<p><a id="privacy-bandwidth-and-battery-costs-compared"></a></p>
+<h2>Privacy, Bandwidth and Battery Costs Compared</h2>
+<p><strong>Edge isn't automatically cheaper or greener.</strong> It changes who pays: the cloud account may shrink while the device owner absorbs battery drain, heat, storage pressure and a more expensive hardware requirement.</p>
+<p>Privacy benefits are real but conditional. <a href="https://www.ibm.com/think/topics/edge-ai">IBM's explanation of edge AI</a> describes processing near the source as a way to retain sensitive information locally and reduce connectivity dependence. For CCTV in shared spaces or smart glasses in public, keep raw capture local by default, then define what may leave, who can access it and when it expires.</p>
+<p>Cloud-only raw uploads consume transfer and remote-storage capacity. Selecting relevant timestamped segments can reduce that burden, but don't treat every upload reduction as an improvement: discarding useful evidence is cheaper too.</p>
+<p><a id="match-the-accelerator-to-sustained-work"></a></p>
+<h3>Match the accelerator to sustained work</h3>
+<p><a href="https://arxiv.org/abs/2502.11644v1">Edge-inference benchmarking</a> identifies a favorable latency-throughput balance at lower power for NPUs, while GPUs tend to suit larger tensors and batches at higher energy consumption.</p>
+<p><strong>NPU versus GPU for on-device inference</strong></p>
+<table>
+<thead>
+<tr>
+<th>Processor</th>
+<th>Strength</th>
+<th>Trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NPU</td>
+<td>Favorable latency-throughput balance at lower power</td>
+<td>Best suited to compatible quantized, continuous detection workloads</td>
+</tr>
+<tr>
+<td>GPU</td>
+<td>Better for larger tensor dimensions and batch sizes</td>
+<td>Consumes more energy, so suits bursty heavy work</td>
+</tr>
+</tbody>
+</table>
+<p>A small quantized model is a reasonable starting point for continuous local detection. Reserve heavier calls for selected events, but verify accelerator support on the shipping hardware. A model that falls back to the CPU can invalidate the power plan.</p>
+<p><a id="account-for-the-whole-searchable-lifecycle"></a></p>
+<h3>Account for the whole searchable lifecycle</h3>
+<p><a href="https://uu.diva-portal.org/smash/get/diva2:2116734/FULLTEXT01.pdf">Research on resource-constrained edge AI</a> identifies memory, energy and intermittent connectivity as constraints on workload placement. Your energy accounting should include capture, local indexing, embedding storage, retrieval, model downloads, synchronization retries and fallback uploads.</p>
+<blockquote>
+<p>Don't optimize joules per inference while ignoring the energy required to keep an hour of history searchable.</p>
+</blockquote>
+<p>The broader infrastructure stakes are substantial: <a href="https://www.technewsworld.com/story/ai-processing-fuels-demand-for-edge-data-centers-180744.html">TechNewsWorld's 2026 report on ABI Research's projection</a> says electricity capacity required for cloud-AI inference is projected to rise from <strong>2 gigawatts in 2026 to 46 gigawatts by 2035</strong>.</p>
+<p>Track <strong>joules per searchable hour, battery impact, upload volume per hour and recall at a fixed power budget</strong>. A selective hybrid split can outperform both pure options, but it earns that conclusion only when retrieval quality remains comparable.</p>
+<p><a id="physical-ai-stack-and-where-each-layer-runs"></a></p>
+<h2>Physical AI Stack and Where Each Layer Runs</h2>
+<p>A <strong>Physical AI stack</strong> must connect perception, remembered context and action. Fast recognition alone won't help a robot explain what preceded a fault or let a glasses wearer retrieve an earlier instruction.</p>
+<p>The <a href="https://reports.weforum.org/docs/WEF_Physical_AI_Powering_the_New_Age_of_Industrial_Operations_2025.pdf">World Economic Forum's 2025 Physical AI report</a> describes vision-language-action systems including <strong>Google DeepMind's Gemini Robotics</strong> and <strong>NVIDIA's Isaac GR00T</strong>, alongside edge processors for real-time inference and sensor fusion with minimal cloud reliance. These illustrate why physical systems need coordinated modalities rather than an isolated image classifier.</p>
+<p><img alt="A diagram illustrating the Physical AI Stack, outlining how data moves through capture, processing, and action layers." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/107d956a-5f4c-4890-86fb-6656afd20e47/edge-ai-vs-cloud-ai-ai-stack.jpg" /></p>
+<p><a id="place-the-responsibilities-explicitly"></a></p>
+<h3>Place the responsibilities explicitly</h3>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Responsibility</th>
+<th>Practical placement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capture</td>
+<td>Camera, microphone, depth and environmental sensors with synchronized clocks</td>
+<td>Device</td>
+</tr>
+<tr>
+<td>On-device perception</td>
+<td>Lightweight frame/audio feature extraction, event detection and timestamp alignment</td>
+<td>Device or nearby gateway</td>
+</tr>
+<tr>
+<td>Short-term memory</td>
+<td>Keep recent moments available for local retrieval</td>
+<td>Durable local storage</td>
+</tr>
+<tr>
+<td>Selective sync</td>
+<td>Transfer selected clips, embeddings or difficult queries with resumable delivery</td>
+<td>Edge-to-cloud boundary</td>
+</tr>
+<tr>
+<td>Cloud analysis</td>
+<td>Cross-device search, re-ranking, archival analytics and expensive multimodal fusion</td>
+<td>Cloud</td>
+</tr>
+<tr>
+<td>Training and updates</td>
+<td>Train, validate, version and distribute models</td>
+<td>Centralized infrastructure</td>
+</tr>
+</tbody>
+</table>
+<p>This is a responsibility map, not a prescription for search internals. Keep immediate action independent from remote analysis, and give every layer a defined resource budget and failure behavior.</p>
+<p><strong>Multimodal Audio</strong> links a spoken command, alarm, impact or machine sound with what the camera captured at that time. <strong>Multimodal Video</strong> preserves the sequence around an event, rather than reducing the history to unrelated still frames. Together, they help distinguish a command followed by the wrong movement from a visually similar movement performed correctly.</p>
+<p><a id="decide-who-owns-remembered-events"></a></p>
+<h3>Decide who owns remembered events</h3>
+<p><strong>Memory authority</strong> means deciding which record remains authoritative when local and remote histories disagree. Specify who owns an event before synchronization, how upload acknowledgement changes that status and what happens when local storage fills. The application must distinguish retained, uploaded and expired material.</p>
+<p>For a <strong>Search Layer for Physical AI</strong>, that distinction affects what an answer means. A device may search its recent local history while a remote query covers a longer archive; neither should imply complete coverage when part of the record is unavailable.</p>
+<p>Clock drift, noisy microphones, changing lighting and limited memory or power all affect this stack. Treat them as acceptance-test conditions, not cleanup tasks after the application interface is finished. A polished answer is still wrong if it associates an alarm with the wrong visual moment.</p>
+<p><a id="use-cases-from-dashcams-to-advertisement-video"></a></p>
+<h2>Use Cases From Dashcams to Advertisement Video</h2>
+<p>Say a fleet operator needs to review a reported incident. The DashCam's immediate job is to preserve the relevant moment and notify the driver when appropriate; the reviewer's later job is to search a longer history. Those are different workloads, even though they start with the same recording.</p>
+<p>For CCTV and <strong>Video Surveillance</strong>, the useful outcome is narrower than “analyze everything.” <strong>V-Modal AI can scan hours of footage for one specific visual indicator</strong>, helping reviewers avoid manual scrubbing. Local alerting and cross-location investigation should have separate availability expectations.</p>
+<p><img alt="A diagram illustrating how edge AI detects hazards locally while cloud AI syncs data across various devices." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/414ad025-8bc6-4c29-9e7a-efadc28bce7e/edge-ai-vs-cloud-ai-ai-architecture.jpg" /></p>
+<p><a id="match-the-split-to-the-users-task"></a></p>
+<h3>Match the split to the user's task</h3>
+<p><strong>Edge and cloud roles by device and industry</strong></p>
+<table>
+<thead>
+<tr>
+<th>Device or Use Case</th>
+<th>Primary Need</th>
+<th>Edge Role</th>
+<th>Cloud Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashcam</td>
+<td>Flag near-collisions and crash sounds at once</td>
+<td>Detect events and alert on the device</td>
+<td>Archive and search longer footage</td>
+</tr>
+<tr>
+<td>CCTV</td>
+<td>Find one visual indicator in hours of footage</td>
+<td>Local alerts and event clips</td>
+<td>Cross-site investigation and review</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>Recall what the wearer saw and heard</td>
+<td>Short-term visual memory that works offline</td>
+<td>Sync and cross-device search</td>
+</tr>
+<tr>
+<td>GoPro and phone video</td>
+<td>Find moments without uploading raw clips</td>
+<td>Index and filter on the device</td>
+<td>Upload selected segments for deeper search</td>
+</tr>
+<tr>
+<td>Robotics vision</td>
+<td>Obstacle avoidance during motion</td>
+<td>Real-time perception and control</td>
+<td>Fleet analytics and model updates</td>
+</tr>
+<tr>
+<td>Robotics audio</td>
+<td>Link sounds and commands to video</td>
+<td>Timestamp alignment on the device</td>
+<td>Diagnostic search across history</td>
+</tr>
+<tr>
+<td>Advertisement video editing</td>
+<td>Find a product, logo or claim across a library</td>
+<td>Filter candidate clips locally</td>
+<td>Large-library search and re-ranking</td>
+</tr>
+</tbody>
+</table>
+<p>For smart glasses, the companion app is part of the deployment. Teams building in <strong>Kotlin, Swift or Flutter</strong> need clear behavior when the wearable disconnects, the phone suspends background work or the user cancels an upload. Our visual search supports <strong>Mobile, Edge devices, Smart Glasses and Physical AI devices</strong>, with typed SDK surfaces across these application environments.</p>
+<p>GoPro and phone-video workflows have a different priority: let users find useful moments without making completion of a large raw upload the prerequisite for every task. Our mobile SDKs include chunked multipart uploads, progress reporting and real cancellation. The <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">visual-video-search SDK listing</a> provides an integration starting point.</p>
+<p><a id="search-operational-history-or-reusable-media"></a></p>
+<h3>Search operational history or reusable media</h3>
+<p>For <strong>Audio for Robotics</strong>, a diagnostic question might concern a machine sound immediately before a failed movement. Pairing sound with visual context helps the reviewer inspect the sequence without treating the microphone and camera as separate histories.</p>
+<p><strong>Advertisement video editing</strong> needs a broader search scope: product appearances, logos, spoken claims and actions across a media library. For e-commerce, our visual search surfaces product clips from an image or a description. These event and media-search scenarios align with the hybrid applications discussed in the <a href="https://techstrong.it/wp-content/uploads/2025/12/LatentAI_TechStrong_PulseMeter_Report-2.pdf">Techstrong infrastructure report</a>, but each still needs its own quality test.</p>
+<p><a id="pain-points-teams-hit-and-how-to-fix-them"></a></p>
+<h2>Pain Points Teams Hit and How to Fix Them</h2>
+<p>A deployment can return correct answers during a demo and still fail as a memory system. <a href="https://arxiv.org/html/2507.00523">Cloud-robotics research</a> identifies communication delay, resource allocation, privacy and security as unresolved challenges. Translate those concerns into explicit failure tests.</p>
+<p><a id="pair-each-failure-with-an-acceptance-check"></a></p>
+<h3>Pair each failure with an acceptance check</h3>
+<ul>
+<li>
+<p><strong>Latency jitter on cloud calls.</strong> Keep reaction logic local and make remote enrichment asynchronous. A late analytical answer shouldn't block an urgent action. <strong>Check:</strong> throttle the network and confirm the reaction path remains responsive.</p>
+</li>
+<li>
+<p><strong>Unstable or lost connectivity.</strong> Use durable local storage, resumable synchronization and a documented offline search scope. Don't represent unsynchronized history as nonexistent. <strong>Check:</strong> disconnect during capture, then verify retrieval and recovery.</p>
+</li>
+<li>
+<p><strong>Bandwidth cost from raw uploads.</strong> Transfer selected events and clips under an explicit policy rather than streaming everything by default. <strong>Check:</strong> inspect outbound traffic during a representative recording session.</p>
+</li>
+<li>
+<p><strong>Privacy exposure.</strong> Restrict raw audio/video export, apply access controls and define retention on both sides. Local processing isn't a substitute for securing the device. <strong>Check:</strong> trace a sensitive clip through storage, access and deletion.</p>
+</li>
+<li>
+<p><strong>Limited edge compute and battery.</strong> Quantize supported models and adjust frame sampling without degrading the task. Include sustained operation, not just cold-start performance. <strong>Check:</strong> run the workload until temperature and power draw stabilize.</p>
+</li>
+<li>
+<p><strong>False positives and missed events.</strong> Tune thresholds for each device environment and report recall against labeled examples. Include difficult lighting, occlusion and background noise. <strong>Check:</strong> replay the same labeled test set before approving a change.</p>
+</li>
+<li>
+<p><strong>Audio and video drifting apart.</strong> Align capture to a shared clock and preserve timing through export. File arrival order isn't a reliable event clock. <strong>Check:</strong> record a visible impact with a matching sound and inspect alignment.</p>
+</li>
+<li>
+<p><strong>Fragmented device histories.</strong> Preserve event timestamps and provenance, and define duplicate and conflict handling. Reconnection shouldn't create multiple contradictory records. <strong>Check:</strong> submit overlapping histories from disconnected devices and inspect the merge.</p>
+</li>
+<li>
+<p><strong>Model updates changing search meaning.</strong> Define whether older records are reprocessed or kept in a separate versioned collection. Don't mix incompatible representations. <strong>Check:</strong> replay a fixed query set across the update and review changed results.</p>
+</li>
+<li>
+<p><strong>Heterogeneous hardware.</strong> Standardize the SDK interface while testing Android, iOS, embedded Linux and smart-glasses targets individually. Shared API names don't guarantee identical execution. <strong>Check:</strong> run the same acceptance workflow on every supported target.</p>
+</li>
+</ul>
+<p><a id="treat-continuity-as-a-product-requirement"></a></p>
+<h3>Treat continuity as a product requirement</h3>
+<p>An alerting system can tolerate losing some optional enrichment. A searchable memory product needs a stronger contract about what it retained, what it can retrieve and what it no longer has.</p>
+<blockquote>
+<p><strong>Release gate:</strong> Test the question “What happened earlier?” after an outage, a restart and a model update, not only after a successful upload.</p>
+</blockquote>
+<p><a id="choose-your-architecture-before-you-build"></a></p>
+<h2>Choose Your Architecture Before You Build</h2>
+<p>Choose <strong>edge-first</strong> when the reaction deadline is immediate, connectivity is unreliable or sensitive capture must remain local. For a hypothetical alert that must arrive within a second, design the local path first and measure the complete capture-to-alert workflow.</p>
+<p>Choose <strong>cloud-first</strong> when large models, training or fleet-wide analytics dominate, especially for low-volume or bursty work. Avoid buying specialized edge hardware merely to move an occasional remote task onto the device.</p>
+<p><img alt="A comparison chart showing benefits and use cases for edge-first versus cloud-first AI architectural deployments." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/e237fef8-48de-4238-ba3f-0df5cde9b694/edge-ai-vs-cloud-ai-architecture-comparison.jpg" /></p>
+<p><a id="default-to-hybrid-then-prove-the-split"></a></p>
+<h3>Default to hybrid, then prove the split</h3>
+<p>For robotics, DashCams, CCTV, GoPro workflows and smart glasses, I'd start with a <strong>hybrid design</strong>: local event handling and recent memory, with remote capacity for broader searches and longer archives. That's a starting hypothesis, not a guarantee of savings.</p>
+<p>The <a href="https://edge.seas.harvard.edu/sites/g/files/omnuum6351/files/edge/files/mlperf_inference.pdf">MLPerf Inference benchmark paper</a> distinguishes interactive latency from latency-bounded throughput. Your pilot needs to reflect the user's task, not whichever benchmark makes the hardware look fastest.</p>
+<ol>
+<li><strong>Pick a narrow pilot.</strong> Choose a device and a query type, such as finding a spoken instruction and its associated visual moment.</li>
+<li><strong>Measure the whole experience.</strong> Record p50/p95 latency, dropped-frame rate, retrieval recall, upload volume per hour and offline behavior. Include battery and thermal observations.</li>
+<li><strong>Compare fairly.</strong> Run the hybrid proposal against a cloud-only baseline at the same accuracy target. Reject apparent savings caused by missing relevant events.</li>
+<li><strong>Integrate and search.</strong> Add our SDK to the app, configure a project with an API key requested through the contact page on our website, upload a video and search the first moment. Our developer hub provides documentation; the initial integration workflow is designed to take minutes, while production validation needs representative devices and footage.</li>
+</ol>
+<p>Approve the architecture only when it meets the response deadline, preserves trustworthy history and stays inside the device's sustained resource budget.</p>
+<hr />
+<p>V-Modal AI provides a Visual Memory Layer for Physical AI, with multimodal video and audio search for mobile, edge hardware, smart glasses and robotics. Visit <a href="https://github.com/v-modal">V-Modal AI</a> to explore the SDKs and build a focused pilot that tests your edge–cloud split against real footage, connectivity failures and battery limits.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
