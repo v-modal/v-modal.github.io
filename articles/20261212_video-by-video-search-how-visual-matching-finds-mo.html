@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Video by Video Search: How Visual Matching Finds Moments</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Video by Video Search: How Visual Matching Finds Moments</h1>
+    <p>Video by video search uses a video clip as the query to find matching moments in other footage, and it returns each match with a start and end timestamp. The problem it solves is the size of modern video archives, which grew fast enough that internet video traffic was projected to rise fourfold between 2017 and 2022, from 66.9 exabytes per month to 282.3 exabytes per month.</p>
+<p>A warehouse operations lead has 40 hours of loading-dock footage from one week and a single question: every moment a forklift crossed door four. No tags, no logbook, no appetite for dragging a playhead across two days of timeline. She cuts a nine-second clip of a forklift crossing that door from the same camera angle and drops it into a search box.</p>
+<p>The results come back as moments, not files. Understanding why that distinction matters, and where the approach still breaks, is the whole job.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#what-video-by-video-search-finds-and-where-it-came-from">What Video by Video Search Finds and Where It Came From</a></li>
+<li><a href="#why-manual-review-collapses-at-scale">Why manual review collapses at scale</a></li>
+<li><a href="#the-traffic-numbers-behind-the-problem">The traffic numbers behind the problem</a></li>
+<li><a href="#a-retrieval-discipline-older-than-generative-ai">A retrieval discipline older than generative AI</a></li>
+<li><a href="#text-image-audio-and-video-queries-compared">Text, Image, Audio and Video Queries Compared</a></li>
+<li><a href="#where-each-input-earns-its-keep">Where each input earns its keep</a></li>
+<li><a href="#physical-ai-stack-categories-and-where-video-search-fits">Physical AI Stack Categories and Where Video Search Fits</a></li>
+<li><a href="#what-the-research-pattern-says-about-robotics">What the research pattern says about robotics</a></li>
+<li><a href="#the-software-stacks-youll-actually-integrate-with">The software stacks you'll actually integrate with</a></li>
+<li><a href="#edge-mobile-and-offline-trade-offs-to-plan-for">Edge, Mobile and Offline Trade-offs to Plan For</a></li>
+<li><a href="#the-bottleneck-nobody-benchmarks">The bottleneck nobody benchmarks</a></li>
+<li><a href="#industry-use-cases-from-ads-to-robotics-and-cctv">Industry Use Cases from Ads to Robotics and CCTV</a></li>
+<li><a href="#pain-points-users-face-and-how-to-work-around-them">Pain Points Users Face and How to Work Around Them</a></li>
+<li><a href="#test-video-by-video-search-on-your-own-footage">Test Video by Video Search on Your Own Footage</a></li>
+</ul>
+<p><a id="what-video-by-video-search-finds-and-where-it-came-from"></a></p>
+<h2>What Video by Video Search Finds and Where It Came From</h2>
+<p>Eleven candidate segments appear across the week. Each carries a start time, an end time and a confidence score, and she clears the list in about six minutes instead of two days.</p>
+<p>Three things come back from a competent system. <strong>The segment itself</strong>, <strong>its time range</strong> down to the frame, and <strong>a confidence signal</strong> that tells her which matches to trust and which to check by eye. Lose any one of those and you have a suggestion engine rather than a retrieval system.</p>
+<p>That combination is what separates video by video search from the two methods most teams still run. Filename and folder search only works if somebody tagged the event when it happened, and nobody tags forty hours of loading dock. Manual scrubbing works fine until the recording gets long.</p>
+<p><a id="why-manual-review-collapses-at-scale"></a></p>
+<h3>Why manual review collapses at scale</h3>
+<p>A reviewer watching a 40-hour archive at four times speed still spends ten hours in front of it, and at that speed a forklift crossing a door is on screen for under a second. Missed events in long footage are rarely a diligence problem. They're a physics problem, and no amount of staffing fixes the arithmetic.</p>
+<p>Here's the working setting teams face.</p>
+<p><img alt="An operations lead reviews forklift security footage on a tablet within a modern warehouse facility." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/18dd918e-11d1-4e75-a7c5-2307abf1b109/video-by-video-warehouse-surveillance.jpg" /></p>
+<p><a id="the-traffic-numbers-behind-the-problem"></a></p>
+<h3>The traffic numbers behind the problem</h3>
+<p>Video stopped being a niche data type some years ago. <a href="http://cisco.com/c/dam/m/en_us/solutions/service-provider/vni-forecast-highlights/pdf/Global_2022_Forecast_Highlights.pdf">Cisco's Global Internet forecast</a> projected total internet video traffic would climb fourfold between 2017 and 2022, from <strong>66.9 exabytes per month to 282.3 exabytes per month</strong>, a compound annual growth rate of 33%. The same forecast put consumer video at <strong>82% of all consumer internet traffic in 2022</strong>, up from 73% in 2017.</p>
+<p>When the dominant payload on the network is continuous video, filenames and folders stop being a viable index. You need search that understands content and time.</p>
+<p><a id="a-retrieval-discipline-older-than-generative-ai"></a></p>
+<h3>A retrieval discipline older than generative AI</h3>
+<p>Searchable video did not arrive with conversational assistants. A foundational IEEE MultiMedia paper on content-based video indexing and retrieval appeared on <strong>June 1, 1994</strong>, establishing the idea of searching archives through automatically extracted visual characteristics rather than human-written descriptions. By <strong>2001</strong>, the TREC Video Track, later TRECVID, was benchmarking systems on ad-hoc search, instance search and shot-boundary detection, as <a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=51057">the National Institute of Standards and Technology documents</a>. The evaluation later expanded to semantic indexing, summarization, copy detection, surveillance-event detection, concept localization, hyperlinking and video-to-text description.</p>
+<p>That lineage matters when someone tells you clip-based retrieval is a fresh AI trick. It's a thirty-year-old information-retrieval problem with a mature evaluation culture behind it.</p>
+<blockquote>
+<p><strong>Practical rule:</strong> before your first test, write down three things. The source footage, the query clip, and the time window you want searched. Without the window, a bad result tells you nothing about whether the query or the search scope was wrong.</p>
+</blockquote>
+<p><a id="text-image-audio-and-video-queries-compared"></a></p>
+<h2>Text, Image, Audio and Video Queries Compared</h2>
+<p>Five ways exist to start a search, and they behave differently enough that picking the wrong one wastes an afternoon.</p>
+<table>
+<thead>
+<tr>
+<th>Query input</th>
+<th>What you supply</th>
+<th>What comes back</th>
+<th>Best use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text</td>
+<td>A short phrase such as "person enters the gate"</td>
+<td>Segments matching the described event</td>
+<td>Events you can describe in words</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>A still frame or photo of an object or scene</td>
+<td>Clips where the same object or scene appears</td>
+<td>Finding a product or object in footage</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>A sound such as an alarm, horn or machine noise</td>
+<td>Segments where that sound occurs</td>
+<td>Incident review and sound-led search</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>A short clip of the event itself</td>
+<td>Clips showing the same action or sequence</td>
+<td>Ad edits, dashcam incidents and repeated robot tasks</td>
+</tr>
+<tr>
+<td>Sensor state</td>
+<td>A device or environment condition</td>
+<td>Video recorded while that state held</td>
+<td>Robotics and Physical AI memory</td>
+</tr>
+</tbody>
+</table>
+<p>Think about how you'd find a song you half remember. You could describe it ("slow, minor key, female vocal"), hum the melody, or play eight seconds of the chorus. Each route gets you a different answer, and only one of them works when the thing you remember is a rhythm rather than a name.</p>
+<p><a id="where-each-input-earns-its-keep"></a></p>
+<h3>Where each input earns its keep</h3>
+<p><strong>Text</strong> is the cheapest query and the fastest to iterate on. It suits anything you'd naturally describe out loud, such as a person entering a restricted area or a van reversing at a gate. It struggles with motion, and it struggles with anything you can't name precisely.</p>
+<p><strong>Image</strong> queries shine when you have one frame of the thing you want. A photo of a specific product, a frame of a damaged pallet, a still of a vehicle. The system looks for that object or scene across footage, which is how e-commerce teams surface product clips from a catalog.</p>
+<p><strong>Audio</strong> is the most underused input. An alarm, a horn, a grinding motor or a shout carries information the camera may never show. In surveillance, a sound plus an image together often settles what happened faster than either alone.</p>
+<p><strong>Video</strong> queries capture what words and stills can't: sequence, direction and rhythm. A nine-second forklift pass encodes speed, approach angle and the shape of the movement. Advertisement editors use exactly this to find every shot that matches a reference look across a large library.</p>
+<p><strong>Sensor state</strong> queries are the robotics case. You ask for footage recorded while a joint was at a specific angle, or while a proximity sensor read close, and you get the moments where that condition held. That is memory tied to physical state rather than to pixels.</p>
+<blockquote>
+<p>A video query is only as good as the clip you choose. Pick one that shows the event clearly, from a typical camera angle, at a length that includes the motion rather than a single frame of it.</p>
+</blockquote>
+<p>Combining inputs narrows results more than any single one does. Text to scope the day, video to find the motion, audio to confirm the event. Start with text for a quick check, switch to a clip when wording fails, and add sound when the event has a distinctive noise.</p>
+<p><a id="physical-ai-stack-categories-and-where-video-search-fits"></a></p>
+<h2>Physical AI Stack Categories and Where Video Search Fits</h2>
+<p><strong>Physical AI</strong> means AI that senses and acts in the physical world through cameras, microphones and sensors. A robot, a pair of smart glasses and a fixed CCTV camera all qualify, and all three need the same thing: a way to find a past moment.</p>
+<p>The stack has three layers. <strong>Capture</strong> is cameras, microphones and environmental sensors. <strong>The search and memory layer</strong> makes that footage findable by content and time. <strong>The application</strong> is what consumes the results, whether that's an investigator, an editor or a robot planner.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Share of deployments</th>
+<th>Typical inputs</th>
+<th>Typical search question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vision-based systems</td>
+<td>35%</td>
+<td>Frames from phones, smart glasses, action cameras, dashcams and CCTV</td>
+<td>Did this object or scene appear, and when?</td>
+</tr>
+<tr>
+<td>Audio-visual systems</td>
+<td>18%, mainly security and surveillance</td>
+<td>Video plus microphone audio</td>
+<td>Did this sound and this image happen together?</td>
+</tr>
+<tr>
+<td>Robotics multimodal systems</td>
+<td>14%</td>
+<td>Vision with speech, touch and environmental sensors</td>
+<td>What state was the robot in when this happened?</td>
+</tr>
+</tbody>
+</table>
+<p>Those shares come from a <a href="https://www.sci-tech-today.com/stats/multimodal-al-statistics/">2025 market analysis of multimodal AI</a>, and they're worth reading as a map of where deployments cluster rather than as a forecast of any product's share. Treat them as market-analysis estimates, not universal measurements.</p>
+<p><a id="what-the-research-pattern-says-about-robotics"></a></p>
+<h3>What the research pattern says about robotics</h3>
+<p>A <a href="https://arxiv.org/pdf/2504.03603v1">2025 academic review of multimodal AI deployment</a> found that more than half of 2024 multimodal-AI preprints combined vision and language, while <strong>19.9%</strong> combined vision with other modalities, <strong>18.0%</strong> combined language with other modalities and <strong>11.1%</strong> used other pairings. The review names robotics, autonomous vehicles, precision manufacturing and medical systems as significant deployment areas. For robotics specifically, pairing visual input with speech, haptic feedback and environmental sensor data supports human-robot interaction and delicate manipulation.</p>
+<p>That's the difference from single-modality computer vision. A multimodal system can hold a spoken instruction, an observed object and an environmental reading at the same time when deciding what happened or what to do next.</p>
+<p><a id="the-software-stacks-youll-actually-integrate-with"></a></p>
+<h3>The software stacks you'll actually integrate with</h3>
+<p>Mobile teams meet <strong>Kotlin</strong> on native Android, <strong>Swift</strong> on iPhone, <strong>Flutter</strong> for cross-platform builds, and <strong>embedded Linux</strong> on edge hardware. Smart glasses and robots add another wrinkle: their sensor clocks have to line up with video timestamps, or a sound and its picture drift apart by hundreds of milliseconds and every fused result becomes suspect.</p>
+<p>The <a href="https://reports.weforum.org/docs/WEF_Physical_AI_Powering_the_New_Age_of_Industrial_Operations_2025.pdf">World Economic Forum's 2025 Physical AI report</a> flags data scarcity and 3D spatial intelligence as unresolved challenges, noting that curated robotics datasets remain limited and expensive because they require real-world collection. That constraint shapes what you can test before deployment.</p>
+<p>Media search, ad editing and CCTV share the same capture and search layers. They differ only in the question being asked, which is why one architecture can serve a phone app and a warehouse camera at the same time.</p>
+<p><a id="edge-mobile-and-offline-trade-offs-to-plan-for"></a></p>
+<h2>Edge, Mobile and Offline Trade-offs to Plan For</h2>
+<p>Edge-first is not automatically better, and the teams that assume otherwise tend to discover it in the field. Processing near the camera does help, but it moves the bottleneck rather than removing it.</p>
+<p>The gains are real when the architecture fits. A peer-reviewed edge-inference study reported a <strong>44% reduction in average end-to-end latency</strong> and a <strong>41% reduction in bandwidth usage</strong> against an existing advanced method, while maintaining high detection accuracy, as published in <a href="http://dl.acm.org/doi/10.1109/TC.2023.3275094">IEEE Transactions on Computers</a>. Fewer bytes uploaded means shorter transfer times and less congestion, and local inference avoids repeated round trips to a remote service.</p>
+<p>The limit appears as deployments grow. One 16-camera evaluation reported approximately <strong>4.7 seconds</strong> of latency at four edge nodes against approximately <strong>21.4 seconds</strong> for a cloud baseline, with latency degrading sharply between 12 and 16 nodes; automated archival and index-reset policies cut median latency by roughly <strong>15% to 20%</strong>, according to <a href="https://ieeexplore.ieee.org/document/11548397">the IEEE study of edge video analytics</a>. More cameras, more crowd, bigger index, worse numbers.</p>
+<table>
+<thead>
+<tr>
+<th>Setup</th>
+<th>What stays local</th>
+<th>Latency and bandwidth</th>
+<th>Main trade-off</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On-device only</td>
+<td>Footage, index and queries</td>
+<td>Lowest network use and no round trips</td>
+<td>Battery, heat and storage limits</td>
+</tr>
+<tr>
+<td>Edge hub</td>
+<td>Recent footage and index on a site box</td>
+<td>Fast local answers; only selected clips uploaded</td>
+<td>Hardware to maintain across sites</td>
+</tr>
+<tr>
+<td>Cloud only</td>
+<td>Nothing by default; full uploads</td>
+<td>Highest bandwidth; depends on connection quality</td>
+<td>Privacy exposure and recurring transfer cost</td>
+</tr>
+<tr>
+<td>Hybrid</td>
+<td>Index and recent clips; archive in cloud</td>
+<td>Balanced; metadata and selected clips synced</td>
+<td>Sync and retention rules must be designed</td>
+</tr>
+</tbody>
+</table>
+<p><a id="the-bottleneck-nobody-benchmarks"></a></p>
+<h3>The bottleneck nobody benchmarks</h3>
+<p>Push processing to the edge and the network stops being your problem. Thermal throttling, storage growth, battery drain and distributed-index coordination become the next four. A phone in a pocket and a robot on a factory floor hit those limits at completely different times.</p>
+<blockquote>
+<p><strong>Measure the whole path.</strong> Total latency runs from photon capture through encoding, upload, queueing, inference and retrieval. Timing the model alone hides most of the delay your users feel.</p>
+</blockquote>
+<p>Keep the original timestamps and confidence scores attached to every locally generated record. When clips later sync to a cloud index, that metadata is what preserves temporal alignment and makes results auditable months afterwards.</p>
+<p>Then run the measurement on the device class you plan to ship on. Heterogeneous edge hardware produces materially different per-frame latency and throughput, so a number from a developer laptop tells you almost nothing about a pair of glasses.</p>
+<p><a id="industry-use-cases-from-ads-to-robotics-and-cctv"></a></p>
+<h2>Industry Use Cases from Ads to Robotics and CCTV</h2>
+<p>Start with the group that has the most footage and the most repetitive review work. That's where the time saving shows up first, and it's usually not the group people expect.</p>
+<p><img alt="An illustration showing three industrial use cases for video analysis technology: Ad Editors, Robotics Vision, and CCTV Operators." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/3169aea1-361e-4373-8087-23919335c8c3/video-by-video-video-analysis.jpg" /></p>
+<table>
+<thead>
+<tr>
+<th>Use case</th>
+<th>Device or source</th>
+<th>What the search returns</th>
+<th>Pain point removed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Advertisement video editing</td>
+<td>Ad libraries, stock footage and brand catalogs</td>
+<td>Every shot matching a reference clip or product moment</td>
+<td>Hours of hand logging clips</td>
+</tr>
+<tr>
+<td>Vision for robotics</td>
+<td>Robot cameras and task logs</td>
+<td>Moments when a tool or object was placed or moved</td>
+<td>Manual review of long operational runs</td>
+</tr>
+<tr>
+<td>Audio for robotics</td>
+<td>Robot microphones and environment sound</td>
+<td>Moments where a specific sound occurred</td>
+<td>Logs with no audio context</td>
+</tr>
+<tr>
+<td>DashCam</td>
+<td>Vehicle front and cabin cameras</td>
+<td>Scenes similar to a near miss or incident</td>
+<td>Watching hours of footage after an event</td>
+</tr>
+<tr>
+<td>CCTV and video surveillance</td>
+<td>Fixed cameras across sites</td>
+<td>A vehicle at a gate or a person in a restricted area</td>
+<td>Operator fatigue and staffing load</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>Wearable cameras</td>
+<td>Past moments the wearer saw, such as where an item was left</td>
+<td>Lost objects and forgotten context</td>
+</tr>
+<tr>
+<td>GoPro and action cameras</td>
+<td>Sports, travel and outdoor clips</td>
+<td>Moments matching a reference action</td>
+<td>Scrubbing long recordings</td>
+</tr>
+<tr>
+<td>Mobile apps</td>
+<td>Phone libraries and app uploads</td>
+<td>Related clips from user or catalog video</td>
+<td>Slow uploads and playback of large files</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Advertisement editing</strong> is the clearest early win. An editor with a reference clip can pull every shot in a brand library that matches a look or a product moment, replacing days of hand logging. The audience for that work is enormous: South Korea's video-streaming-service usage rate reached <strong>95.4% in 2024</strong>, according to the <a href="https://msit.go.kr/eng/bbs/view.do?bbsSeqNo=42&amp;mId=4&amp;nttSeqNo=1098&amp;sCode=eng">Ministry of Science and ICT's Internet Usage Survey</a>.</p>
+<p><strong>Vision for robotics</strong> answers a question manual review handles badly. Where in a four-hour run was the tool placed on the table? The clip-based query returns the placement moment, not the twenty other frames where the tool was merely visible nearby.</p>
+<p><strong>Audio for robotics</strong> adds what pictures miss. A grinding motor, a warning tone, an unexpected impact. Searching for the sound first narrows the run to a handful of windows before you ever look at frames.</p>
+<p><strong>DashCam and fleet</strong> search turns post-incident review from an evening into a coffee break. Instead of watching the whole commute, a fleet manager submits a short clip of a near miss at a junction and gets similar scenes ranked.</p>
+<p><strong>CCTV and video surveillance</strong> carries the heaviest staffing cost. A 2025 industry analysis citing Bureau of Labor Statistics data reports approximately <strong>1,272,400</strong> security guards and gambling-surveillance officers employed in May 2024, about <strong>162,300</strong> annual openings projected for 2024 to 2034, and a median annual wage of <strong>$38,370</strong>, per <a href="https://intellisee.com/intelligence/ai-video-analytics-vs-traditional-cctv-a-technology-briefing-on-the-architectural-shift-from-recording-to-real-time-detection/">Intellisee's analysis of AI video analytics</a>. With projected employment growth near zero, most openings are replacements. Searchable timestamps let a smaller team cover the same ground.</p>
+<p><strong>Smart glasses</strong> turn into a memory aid. Where did I leave the meter? <strong>GoPro and mobile</strong> users find the moment that matches a reference action inside a long recording. <strong>E-commerce</strong> teams surface product clips from an image or a description.</p>
+<p><a id="pain-points-users-face-and-how-to-work-around-them"></a></p>
+<h2>Pain Points Users Face and How to Work Around Them</h2>
+<p>Human-only surveillance is described in a <a href="https://onlinelibrary.wiley.com/doi/full/10.1002/widm.70137">2025 peer-reviewed review of surveillance analytics</a> as labor-intensive and vulnerable to fatigue, cognitive overload and human error. The same pressure lands on dashcam reviewers and robot operators. Search doesn't remove the human. It aims their attention at the right ninety seconds.</p>
+<p>Here are the failures you'll meet, each with the fix that helps.</p>
+<ol>
+<li><strong>Endless scrubbing.</strong> Bound the search window. A week of footage with a narrow time range beats a month with none.</li>
+<li><strong>Repeated lookalike objects.</strong> Identical pallets, identical white vans. Add a second cue: sound, location or time of day.</li>
+<li><strong>Fuzzy boundaries.</strong> <a href="https://arxiv.org/html/2406.10079v2/">A multimodal event-localization benchmark</a> reports that models identify approximate intervals more reliably than exact start and end points, and that performance deteriorates as the temporal window lengthens. Check every returned clip before you rely on its edges.</li>
+<li><strong>Conflicting evidence.</strong> A weak audio cue can wrongly confirm an ambiguous frame. Keep confidence scores visible and allow an "unknown" answer.</li>
+<li><strong>Viewpoint changes and occlusion.</strong> Night footage, a pillar in the way, a camera that shifted. Test with clips from several angles before you trust a single-camera result.</li>
+<li><strong>Audio and video drift.</strong> Separate devices means separate clocks. Align them before you fuse anything.</li>
+<li><strong>Privacy and retention.</strong> Decide what stays local, what syncs, and when each is deleted. Write it down before the first pilot.</li>
+<li><strong>Bandwidth and battery.</strong> Mobile and dashcam hardware punish careless uploads. Chunked transfers with cancellation beat one large stream.</li>
+<li><strong>Integration spread.</strong> Swift, Kotlin and Flutter codebases multiply the work. Pick tooling with a consistent surface across all three.</li>
+</ol>
+<blockquote>
+<p><strong>Before you choose tools:</strong> note which three of those nine apply to your project. Those three become your test criteria, and everything else becomes a distraction.</p>
+</blockquote>
+<p><a id="test-video-by-video-search-on-your-own-footage"></a></p>
+<h2>Test Video by Video Search on Your Own Footage</h2>
+<p>Benchmarks won't tell you whether this works on your cameras, your lighting and your events. A week of testing on your own footage will.</p>
+<ol>
+<li><strong>Pick one repeated event.</strong> A forklift at a door, a near miss at a junction, a tool placement on a bench. One event, clearly defined.</li>
+<li><strong>Build ground truth.</strong> Collect 20 to 30 clips of that event and write the start and end times by hand. This is the only reliable way to score anything later.</li>
+<li><strong>Choose the query type.</strong> Text for a quick check, video for motion, audio when the sound is distinctive. Use the comparison table above.</li>
+<li><strong>Run the same queries across two or three setups.</strong> On-device, edge hub, hybrid, cloud. Record hits, misses and false matches for each.</li>
+<li><strong>Check timestamps, not just clips.</strong> A right clip with wrong boundaries will corrupt any downstream count or report.</li>
+<li><strong>Time the full path</strong> from capture to result on the hardware you plan to ship.</li>
+<li><strong>Decide with numbers.</strong> Set your pass threshold before you start, then compare hit rate, false-match rate, delay and privacy exposure.</li>
+</ol>
+<p>Score each run as hit rate and false-match rate against your handwritten ground truth. A tool that finds everything and flags nothing useful is worse than no tool, because it costs review time twice.</p>
+<p>One option worth putting through that test is V-Modal AI. A single API handles text-to-video, image-to-video and video-to-video queries, and natural-language search analyzes actual frames and context rather than relying on tags. A developer adds an SDK, configures a project with an API key, uploads a video and runs a first search, which takes minutes rather than a sprint. SDKs and examples live in the V-Modal AI Visual VideoSearch Stack on GitHub.</p>
+<p><img alt="Screenshot from https://github.com/v-modal" src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/screenshots/0244910b-6b2b-42d2-a965-71f0073366c8/video-by-video-visual-search.jpg" /></p>
+<p>Whatever you choose, run it against your own footage before you commit. The footage you already have is the only benchmark that matches your cameras.</p>
+<hr />
+<p>If you're building search into a phone app, a pair of smart glasses, a dashcam pipeline or a robot, V-Modal AI gives you one multimodal API for text, image and video queries and SDKs that fit the stacks you already use. You can point a clip at hours of footage and get back the moments that match, with timestamps attached. Start with the SDKs and examples in the <a href="https://github.com/v-modal">V-Modal AI GitHub organization</a> and run the seven-step test on your own recordings.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
