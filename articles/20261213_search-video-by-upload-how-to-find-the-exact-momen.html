@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Search Video by Upload: How to Find the Exact Moment</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Search Video by Upload: How to Find the Exact Moment</h1>
+    <p>You've got the file. That's rarely the problem. The problem is that the thing you need sits somewhere inside 40 minutes of footage, and your only tool is a playhead and patience. A dashcam clip of a rear-end collision. A phone recording of a product demo you need to recut for three placements. A CCTV export where somebody walks into the yard at some point after midnight.</p>
+<p>Searching video by upload changes what you do with that file. You hand it to a system, it indexes what happens inside it, and results come back as clips with start and end times instead of a filename you then have to scrub. The job shifts from watching to verifying. You still check the moment, but you check seconds instead of hours.</p>
+<p>That's the whole premise, and it's worth being precise about it, because most tooling still treats upload as storage. Storage gives you a library. Search gives you a timeline you can query.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#upload-a-video-and-find-your-first-moment">Upload a Video and Find Your First Moment</a></li>
+<li><a href="#query-types-and-what-each-returns">Query Types and What Each Returns</a></li>
+<li><a href="#single-video-search-versus-multimodal-search">Single-Video Search Versus Multimodal Search</a></li>
+<li><a href="#industry-use-cases-from-ads-to-surveillance">Industry Use Cases from Ads to Surveillance</a></li>
+<li><a href="#checking-a-returned-timestamp-before-you-trust-it">Checking a Returned Timestamp Before You Trust It</a></li>
+<li><a href="#pain-points-and-how-to-work-around-them">Pain Points and How to Work Around Them</a></li>
+<li><a href="#confirm-your-first-search-works-on-real-footage">Confirm Your First Search Works on Real Footage</a></li>
+</ul>
+<p><a id="upload-a-video-and-find-your-first-moment"></a></p>
+<h2>Upload a Video and Find Your First Moment</h2>
+<p>Uploading a video turns it from a file into a searchable record of what happens inside it. You don't get a filename back. You get clips, each with a start and an end time, ranked against whatever you asked for. The unit of the result is a moment, not a document.</p>
+<p>The volume argument behind that shift isn't abstract. YouTube's upload rate climbed from roughly <strong>60 hours of video per minute in January 2012 to about 400 hours per minute by July 2015</strong>, and had reached approximately <strong>500 hours per minute by 2019</strong>, according to <a href="https://ptacts.uspto.gov/ptacts/public-informations/petitions/1558420/download-documents?artifactId=wEKAfQQMumytSiSvP39wkIRy3Ygkx1hrwQpNNAg9zgxTfrOAY9J-C0I">the USPTO petition record tracking platform upload statistics</a>. At that rate the platform takes in about <strong>8.33 hours of new video every second</strong>. No folder tree or tag taxonomy survives that. Your archive is smaller, but the shape of the problem is identical: a phone that records continuously, a dashcam that loops, a CCTV system writing 16 streams around the clock.</p>
+<p>Here's the sequence that gets you from a file to a verified moment.</p>
+<p><strong>1. Pick the source and keep its audio.</strong> Whether it's an iPhone clip, a GoPro export, a dashcam MP4 or a segment pulled off an NVR, upload the version with sound. Audio carries more identifying signal than people expect: a horn, a shouted instruction, a machine alarm, a name. Stripping the audio track to save bandwidth throws away half your query surface before you start.</p>
+<p><strong>2. Upload the full file and let it resume.</strong> Interrupted transfers are normal on cellular. A chunked or resumable upload picks up where it stopped. A restart does not, and restarting a 3 GB file over hotel Wi-Fi is how these projects die.</p>
+<p><strong>3. Wait for the processed status, then compare durations.</strong> Check the duration the system reports against the original file. If they differ, the upload is partial, and a partial upload can only ever return partial results.</p>
+<p><strong>4. Ask in a plain sentence.</strong> "Person places a box on a table" beats "box". A subject plus an action gives the search something to match and something to reject.</p>
+<p><strong>5. Open the top result and read its timestamps first.</strong> Then play from five seconds before the start so you catch the lead-in. The errors you'll hit earliest are boundary errors, where the right event was found but the window opens too late to show how it began.</p>
+<p>For a developer, the first working search is short work: an SDK in the app, a project with an API key, one upload, one query. Setup measured in minutes, not a migration.</p>
+<p>The whole path from file to verified moment comes down to three moves.</p>
+<p><img alt="A three-step infographic explaining the process of uploading a video to search within its content." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/c50ab040-cb1a-4d08-8676-acb619d18fbe/search-video-by-upload-video-search.jpg" /></p>
+<blockquote>
+<p><strong>What you should be holding after this:</strong> one clip, one start timestamp, one end timestamp, and a note of which query produced it. That's the unit of every result in this workflow, and it's the thing you verify against.</p>
+</blockquote>
+<p><a id="query-types-and-what-each-returns"></a></p>
+<h2>Query Types and What Each Returns</h2>
+<p>The query type decides what comes back, so match it to the question rather than to habit.</p>
+<table>
+<thead>
+<tr>
+<th>Query Type</th>
+<th>Example Query</th>
+<th>What Comes Back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text query</td>
+<td>"delivery driver carries a parcel to the porch"</td>
+<td>Ranked clips with start and end times</td>
+</tr>
+<tr>
+<td>Image query</td>
+<td>Photo of a red forklift</td>
+<td>Clips where a matching object appears</td>
+</tr>
+<tr>
+<td>Video query</td>
+<td>Five-second clip of a door closing</td>
+<td>Other segments with similar motion or scene</td>
+</tr>
+<tr>
+<td>Audio query</td>
+<td>Recording of a smoke alarm</td>
+<td>Moments where the sound occurs</td>
+</tr>
+<tr>
+<td>Event-sequence query</td>
+<td>"Person enters, places box, then leaves"</td>
+<td>Each step with its own timestamp, in order</td>
+</tr>
+</tbody>
+</table>
+<p>People often reach for the text query first, and there's a good reason. It's the only type where you describe the intent instead of supplying evidence, so it works when you don't have a sample of the thing you're after. An operator told that "someone left a bag near the loading bay" has no photo to hand over. A sentence is all they've got.</p>
+<p>The weakness is just as clear. Text leans on what can be named, and it goes vague the moment the event is defined by motion, timing or sound. "Aggressive driving" returns almost anything. "Car crosses two lanes without signalling" returns something you can check.</p>
+<p>Image and video queries invert that. You supply the evidence and skip the description. NIST's TREC Video Retrieval Evaluation has scored exactly these two modes as <strong>instance search</strong> and <strong>copy detection</strong> since it became an independent benchmark in 2003, with <strong>around 50 to 70 teams</strong> participating each year, per <a href="https://www.nist.gov/programs-projects/trec-video-retrieval-evaluation-trecvid">NIST's TRECVID programme page</a>. If you have a still of the forklift or a five-second clip of the door, use it and stop typing.</p>
+<p>Three habits keep results usable:</p>
+<ul>
+<li><strong>One event per phrase.</strong> "Driver exits vehicle and checks the rear bumper" is one query. "Driver exits vehicle, checks bumper, then walks to the shop" is two, or a sequence query.</li>
+<li><strong>Short and concrete.</strong> Three to six words with a visible or audible subject and an action beat a paragraph of context every time.</li>
+<li><strong>Broad first, then narrow.</strong> If a query returns 40 clips, add a location or a time window rather than rewriting the sentence.</li>
+</ul>
+<p>Sequences need a different habit entirely. The LoVR benchmark holds <strong>467 full-length videos and 40,804 fine-grained clips</strong>, and its authors report that long-range dependencies and cross-modal alignment remain hard, as described in <a href="https://arxiv.org/html/2505.13928">the LoVR benchmark paper</a>. Searching for a compound event rarely works as one shot. Run each step as its own query, then confirm the steps land in the right order inside a single clip, with each step carrying its own timestamp.</p>
+<p><a id="single-video-search-versus-multimodal-search"></a></p>
+<h2>Single-Video Search Versus Multimodal Search</h2>
+<p>A person walks into a yard at 2am. Video-only search finds them. The alarm that sounded four seconds earlier is invisible to it, because nothing in the frame changed when the siren started. That gap is where most real incidents live.</p>
+<p>Video-only search answers what is visible. Audio-only search answers what is heard. Multimodal search matches both on one timeline, so a warning sound and a person crossing a boundary can be resolved to the same moment. NIST's AI risk framework identifies multimodal machine-learning systems as a growing area and notes that attacks and reliability issues extend across audio and video domains, not just still frames, as set out in <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-2e2025.pdf">NIST's AI 100-2e2025 report</a>.</p>
+<p><img alt="A diagram comparing video-only search and multimodal search, illustrating how audio and visual data are combined." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/69dc5b7c-ad03-4a77-a8fb-6a381a7f0857/search-video-by-upload-multimodal-search.jpg" /></p>
+<p>For physical AI the split is practical rather than academic. <strong>Vision for robotics</strong> covers objects, people, obstacles and hand actions: is the tool on the bench, is the path clear, did the gripper close on the part. <strong>Audio for robotics</strong> covers speech, alarms, impacts, machinery noise and directional cues: did someone say stop, did the motor knock, which side did the crash come from. A robot that can answer only the first set is working with one sense switched off.</p>
+<p>The constraints are consistent across device classes. Keeping sound and picture in sync through transcoding, noisy environments that bury speech, misleading or adversarial inputs, privacy duties around faces and voices, and limited compute on phones, glasses and embedded boards. Those aren't edge cases. They're the normal operating conditions of a dashcam or a pair of smart glasses.</p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Video-Only Search</th>
+<th>Audio-Only Search</th>
+<th>Multimodal Search</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Person enters a restricted area</td>
+<td>Finds the person in frame</td>
+<td>Finds nothing unless the entry makes a sound</td>
+<td>Finds the entry and any alarm at the same moment</td>
+</tr>
+<tr>
+<td>Alarm sounds before a door opens</td>
+<td>Finds the door opening</td>
+<td>Finds the alarm but not the door</td>
+<td>Finds both, in order, in one clip</td>
+</tr>
+<tr>
+<td>Robot sees a tool and hears an instruction</td>
+<td>Finds the tool</td>
+<td>Finds the spoken instruction</td>
+<td>Finds the moment both occurred together</td>
+</tr>
+<tr>
+<td>Dashcam: horn then sudden braking</td>
+<td>Finds the braking lights</td>
+<td>Finds the horn</td>
+<td>Finds the braking event right after the horn</td>
+</tr>
+<tr>
+<td>Ad edit: spoken claim over product shot</td>
+<td>Finds the product shot</td>
+<td>Finds the claim</td>
+<td>Finds the frames where claim and product appear together</td>
+</tr>
+</tbody>
+</table>
+<p>The device stacks differ mostly in sensor mix and search goal. Phone and Android apps capture personal footage with decent mics and unstable networks. Smart glasses and GoPro-class cameras give first-person video with wind noise and motion blur. Dashcams pair a road view with a cabin view and a driver's voice. CCTV gives fixed views, often silent, often badly lit, retained for a fixed window. Robot cameras come with microphones and the tightest compute budget of the lot. Compare them on the sound they capture as much as the picture they produce. Teams evaluating the query surface can see how text, image and video inputs are exposed in the <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal visual video search SDK profile</a>.</p>
+<blockquote>
+<p><strong>Working rule:</strong> if the event makes a sound, search both modalities. If it doesn't, say so in the query and save yourself the false positives.</p>
+</blockquote>
+<p><a id="industry-use-cases-from-ads-to-surveillance"></a></p>
+<h2>Industry Use Cases from Ads to Surveillance</h2>
+<p>An editor has 40 smartphone and GoPro clips of a product demo shot over two days, and needs two audience versions across three placements. Scrubbing is hopeless. The query that works is compound: the product shot and the spoken claim that goes with it, so the recut keeps the two together. This is now mainstream workflow rather than experiment. The Interactive Advertising Bureau's 2025 Digital Video Ad Spend &amp; Strategy findings report that <strong>86% of video-ad buyers are already using or planning to use generative AI</strong> to create ad creative, with about <strong>30% of digital video ads expected to be built or enhanced with generative AI in 2025</strong> and <strong>39% projected for 2026</strong>, according to <a href="https://www.tvtechnology.com/news/nearly-90-percent-of-advertisers-will-use-gen-ai-to-build-video-ads-according-to-iab">TV Technology's coverage of the IAB findings</a>. Every one of those adaptations starts with finding the right source segment.</p>
+<p>Dashcam review runs on a different clock. A fleet reviewer with a 90-minute drive needs the near-miss where the driver brakes hard and then leans on the horn, and needs it before the retention window closes. The scale behind that work is steady: NHTSA's 2024 national crash overview reports <strong>6.18 million police-reported motor-vehicle crashes in the United States, up from 6.14 million in 2023</strong>, while <strong>2024 traffic deaths totaled 39,254, down 4.3% from 41,025</strong> the year before, per <a href="https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813791">NHTSA's 2024 crash overview</a>. Those figures measure incidents, not review time, but they explain why manual scrubbing stopped being viable.</p>
+<table>
+<thead>
+<tr>
+<th>Use Case</th>
+<th>Typical Footage</th>
+<th>What You Search For</th>
+<th>What You Get Back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Advertisement edit</td>
+<td>Smartphone, GoPro and studio footage</td>
+<td>Product shots, spoken claims, logos</td>
+<td>Clips ready to recut for each audience</td>
+</tr>
+<tr>
+<td>Vision for robotics</td>
+<td>Robot and lab cameras</td>
+<td>Tool, hand action, obstacle</td>
+<td>Timestamped clip of the action</td>
+</tr>
+<tr>
+<td>Audio for robotics</td>
+<td>Robot microphones and sensors</td>
+<td>Alarm, impact, spoken instruction</td>
+<td>The moment the sound occurred, with the video around it</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>Wearable camera and microphone</td>
+<td>Where an item was placed, who said what</td>
+<td>Recalled moment from the wearer's day</td>
+</tr>
+<tr>
+<td>Dashcam</td>
+<td>Front and cabin cameras</td>
+<td>Sudden braking, horn, siren, collision</td>
+<td>Segments to review after an incident</td>
+</tr>
+<tr>
+<td>CCTV and video surveillance</td>
+<td>Fixed camera archives</td>
+<td>Person in a restricted area, alarm before a door opens</td>
+<td>Shortlist of segments instead of the full timeline</td>
+</tr>
+<tr>
+<td>Mobile app video catalog</td>
+<td>User uploads and media libraries</td>
+<td>A scene described in words</td>
+<td>Playback from the precise scene</td>
+</tr>
+<tr>
+<td>E-commerce visual discovery</td>
+<td>Product videos</td>
+<td>A product photo or short description</td>
+<td>Clip showing that product</td>
+</tr>
+</tbody>
+</table>
+<p>Find the row that matches your footage and start there. The pattern repeats: the sector changes, the query shape doesn't.</p>
+<p><a id="checking-a-returned-timestamp-before-you-trust-it"></a></p>
+<h2>Checking a Returned Timestamp Before You Trust It</h2>
+<p>A search can return the correct video and still point at the wrong seconds. That failure is common enough that it deserves its own step in the workflow rather than a spot check when something looks off. Independent 2025 research on temporal retrieval tests clips ranging from about <strong>20 seconds to more than an hour</strong>, and a related benchmark evaluates retrieval across <strong>29,259 source videos and 2,195 multimodal queries</strong> while awarding partial credit for clips within <strong>10 seconds</strong> of the correct segment, as documented in <a href="https://arxiv.org/html/2504.15681v1">the 2025 temporal retrieval study</a>. Partial credit exists because "right video, roughly right place" is a real and frequent outcome. Roughly right isn't a cut point.</p>
+<p><img alt="A user reviewing a video search interface displaying search results for a white car at a gas station." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/741630c0-c576-46d5-b404-6b46f1110564/search-video-by-upload-video-search.jpg" /></p>
+<p>The check takes about a minute per result:</p>
+<ol>
+<li>Read the start and end times before you press play.</li>
+<li>Replay the returned window plus ten seconds on each side.</li>
+<li>Confirm both the visual evidence and the audio evidence fall inside the window, not just near it.</li>
+<li>Judge whether the range is tight or padded. A 90-second answer to a 4-second event is a lead, not an answer.</li>
+<li>Log the time you verified and the query that produced it.</li>
+</ol>
+<p>Then sort the failure into one of three buckets, because each has a different fix. <strong>Wrong file</strong> means the query was too loose, so tighten the phrase. <strong>Right file, wrong seconds</strong> means the boundary drifted, so replay and reset the in and out points yourself. <strong>Missed event</strong> means the search never surfaced it, so change query type, try an audio query, or re-upload a shorter segment around the suspected time.</p>
+<p>Some footage moves timestamps more than others. Variable frame rate from phone recordings can push frame-counted positions away from real presentation time. Conversion can shift audio against picture, which is why a horn can appear to arrive a beat late. Brief events slip past sampling that's too sparse, so a two-second door opening needs a denser look than a ten-second one.</p>
+<blockquote>
+<p><strong>Rule for trusting a result:</strong> if you can't see the evidence inside the returned window on replay, you don't have a timestamp. You have a suggestion.</p>
+</blockquote>
+<p><a id="pain-points-and-how-to-work-around-them"></a></p>
+<h2>Pain Points and How to Work Around Them</h2>
+<p>The most frequent failure isn't search quality at all. It's a long upload dying over weak Wi-Fi or a cellular handoff. The fix is boring and it works: keep the original file, use an uploader that resumes rather than restarts, and don't switch networks mid-transfer. A restart burns the time you saved by searching and can leave gaps in the timeline that no query will ever fill.</p>
+<p>The second surprise is an empty result on footage you just uploaded. New material isn't searchable until processing finishes. Waiting for the processed status before running anything important prevents a whole category of support tickets.</p>
+<p>Two habits stop most repeat problems. Keep a short list of known test clips and run every change against them, so you can tell whether a regression came from your footage or your query. And write the camera type, lighting and time of day beside each search you save, because a night dashcam clip and a daylight phone clip aren't comparable and shouldn't be judged against each other.</p>
+<table>
+<thead>
+<tr>
+<th>Pain Point</th>
+<th>Where It Shows Up</th>
+<th>Workaround</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long uploads fail</td>
+<td>Phone uploads over weak Wi-Fi or cellular</td>
+<td>Use a stable connection, let the uploader resume, keep the original file</td>
+</tr>
+<tr>
+<td>New footage not searchable yet</td>
+<td>Right after upload</td>
+<td>Wait for the processed status before running important searches</td>
+</tr>
+<tr>
+<td>Night and low-light scenes</td>
+<td>Dark CCTV and dashcam footage</td>
+<td>Add audio cues and use a bright reference still as an image query</td>
+</tr>
+<tr>
+<td>Occlusion and crowds</td>
+<td>People hidden by objects or other people</td>
+<td>Broaden the query, then check adjacent segments</td>
+</tr>
+<tr>
+<td>Noisy or overlapping speech</td>
+<td>Street, vehicle or factory audio</td>
+<td>Search for a distinctive word or sound, then verify by replay</td>
+</tr>
+<tr>
+<td>Inconsistent camera quality</td>
+<td>Mixed phones, GoPro, dashcam and CCTV</td>
+<td>Compare footage from one camera type at a time</td>
+</tr>
+<tr>
+<td>Retention limits</td>
+<td>CCTV systems overwrite old footage</td>
+<td>Export the needed segment and its timestamps before it is overwritten</td>
+</tr>
+<tr>
+<td>Privacy obligations</td>
+<td>Footage with faces, voices or plates</td>
+<td>Limit access, blur where required, and log who searched and why</td>
+</tr>
+</tbody>
+</table>
+<p><a id="confirm-your-first-search-works-on-real-footage"></a></p>
+<h2>Confirm Your First Search Works on Real Footage</h2>
+<p>Run this in about fifteen minutes, on your own files, before you judge any platform.</p>
+<ol>
+<li><strong>Pick a clip where you already know the moment.</strong> A braking event on a dashcam, a product shot in an ad cut, a handover at a door.</li>
+<li><strong>Upload it and wait for processing to finish.</strong> Confirm the duration matches.</li>
+<li><strong>Run one text query and one image query for the same moment.</strong> They should converge on the same seconds from different directions.</li>
+<li><strong>If the clip has two actions in sequence, query each action separately.</strong> A door opening and then a person leaving should return two distinct timestamps, in order. If both queries collapse into one merged window covering half the clip, the platform is matching loosely rather than locating moments.</li>
+<li><strong>Replay every returned timestamp with margin on both sides.</strong> Record whether the start and end fall inside the moment you know is there.</li>
+<li><strong>Repeat with a second clip from a different camera type.</strong> Note where the results change, because that's where your real accuracy lives.</li>
+</ol>
+<p>Step 5 is the one people skip. A returned timestamp looks authoritative until you replay it and find the braking happened four seconds earlier, or the clip starts after the handover ended. Checking the timestamp is part of the search, not a cleanup step after it.</p>
+<p>Text, image and video queries should all be reachable from the same call, so test all three against the same known moment rather than accepting a platform that only does one well. Write down the timestamp accuracy you measured before you decide anything else. A number you measured on your own footage beats any benchmark you didn't run.</p>
+<hr />
+<p>V-Modal AI builds the search layer that makes this workflow possible on real hardware: upload footage from a phone, a dashcam, a CCTV export or a robot camera, then query it in plain language or with a reference image and get clips back with start and end times. Text-to-video, image-to-video and video-to-video queries all run through one API, so the six-step check above applies no matter which query type you start with. Start with the SDKs and example apps at <a href="https://github.com/v-modal">V-Modal AI</a> and run your own known-moment clip through it before you commit to anything.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
