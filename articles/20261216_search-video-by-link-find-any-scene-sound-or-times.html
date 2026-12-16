@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Search Video by Link: Find Any Scene, Sound or Timestamp</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Search Video by Link: Find Any Scene, Sound or Timestamp</h1>
+    <p>Someone drops a link into your chat at nine on a Friday: a nine-hour dashcam dump, a CCTV export from the loading bay, a clip a supplier filmed on a phone. The incident you need is in there somewhere. You have the URL, the file size and a rough description, and none of that tells you the second the tail lights come on or the moment the carton slides off the pallet.</p>
+<p>Video is where this problem keeps growing. <a href="https://www.sdxcentral.com/news/cisco-predicts-explosion-in-ip-data-traffic-connected-devices/">Cisco's traffic forecast, reported by SDxCentral</a>, projected that video would represent approximately <strong>82% of global internet traffic by 2022</strong>. A <strong>search video by link</strong> workflow exists because the address only says where a file lives. It says nothing about what happens inside it.</p>
+<p>Every result that workflow returns is a candidate. A text query, an input image or another video each point you at a timestamp, and each one owes you different evidence before you act: a visual match should survive a frame-by-frame look, a description match should hold up against the full scene around it. The timestamp narrows your search; the evidence inside the segment decides what you do next, and that decision is yours, not the tool's.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#how-to-search-a-video-by-link-step-by-step">How to Search a Video by Link Step by Step</a></li>
+<li><a href="#the-check-that-ends-every-search">The Check That Ends Every Search</a></li>
+<li><a href="#query-types-and-the-timestamps-you-get-back">Query Types and the Timestamps You Get Back</a></li>
+<li><a href="#why-one-channel-usually-fails">Why One Channel Usually Fails</a></li>
+<li><a href="#pain-points-users-face-when-searching-by-link">Pain Points Users Face When Searching by Link</a></li>
+<li><a href="#physical-ai-and-multimodal-stacks-compared">Physical AI and Multimodal Stacks Compared</a></li>
+<li><a href="#where-vision-and-audio-have-to-agree">Where Vision and Audio Have to Agree</a></li>
+<li><a href="#dashcam-and-cctv-review-workflows">Dashcam and CCTV Review Workflows</a></li>
+<li><a href="#from-eight-cameras-to-one-timestamp-list">From Eight Cameras to One Timestamp List</a></li>
+<li><a href="#ad-edits-and-e-commerce-clip-search">Ad Edits and E-commerce Clip Search</a></li>
+<li><a href="#find-the-frame-before-you-cut">Find the Frame Before You Cut</a></li>
+<li><a href="#three-checks-before-any-cut">Three Checks Before Any Cut</a></li>
+<li><a href="#verify-a-match-before-you-act-on-it">Verify a Match Before You Act on It</a></li>
+</ul>
+<p><a id="how-to-search-a-video-by-link-step-by-step"></a></p>
+<h2>How to Search a Video by Link Step by Step</h2>
+<p>A search by link takes five steps and ends with a start and an end timestamp you can play. Nothing in the process asks you to scrub a timeline or write tags by hand. A developer adds the SDK, configures a project with an API key, uploads a video, and the first search returns a moment within minutes; an app user skips the setup entirely and pastes the link into a search field.</p>
+<p>The sequence below is the order I'd run it in, with the slip that breaks each step.</p>
+<p><img alt="A five-step infographic showing how to search for a video by link with simple instructions." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/2d3b0ffd-19c4-48ea-b45a-354a93116f29/search-video-by-link-step-by-step.jpg" /></p>
+<ol>
+<li>
+<p><strong>Confirm the link is reachable.</strong> The search can only work on media the system can fetch, so open the URL in a private window first. A login wall, a regional block or an expired share token means nothing downstream will help. A common slip is testing the link while signed in, then passing it to a colleague who isn't.</p>
+</li>
+<li>
+<p><strong>Add the video to the project.</strong> Developers configure a project with an API key and submit the video; app users paste the link into a search field. Users search video and image content by providing a text query or an input image, so the query is the only thing they ever have to write. Submitting a playlist or a page URL instead of the media URL is the usual mistake here, because the fetch succeeds and the search still finds nothing.</p>
+</li>
+<li>
+<p><strong>Let the transfer finish.</strong> Large files go up in resumable chunks, and the mobile SDKs use signed streaming URLs, chunked multipart uploads and progress reporting with real cancellation so big archives are handled on devices without killing the app. Progress reporting matters because a stalled upload on a bad connection looks identical to a slow one until you can cancel it. Firing a query before the media reports ready, then blaming the search for an empty result, is the third slip.</p>
+</li>
+<li>
+<p><strong>Enter the query.</strong> Type a phrase, drop in an image of the object, or describe the sound you need. Natural-language video search analyzes the actual frames and contextual data, so a conversational phrase works where a keyword tag would fail. Stacking three conditions into one sentence is the classic error at this step: the engine returns a broad window covering all three loosely, and you end up scrubbing after all. Split the conditions, run the narrowest one first, then tighten.</p>
+</li>
+<li>
+<p><strong>Open the returned segment.</strong> Read the start and end offsets before you press play, then watch from the first second rather than the middle of the claimed event, and note the confidence while you're there. A dashcam clip searched for a horn should come back as a short window you can play from its first second. If the window runs long, treat that as a signal to narrow the query rather than proof the event fills it.</p>
+</li>
+</ol>
+<p><a id="the-check-that-ends-every-search"></a></p>
+<h3>The Check That Ends Every Search</h3>
+<blockquote>
+<p><strong>Before you act:</strong> the link opens in a private window, the query returns at least one segment, and the clip starts on the correct second.</p>
+</blockquote>
+<p>Those three checks take under a minute and catch almost every false start. What they cannot tell you is whether the event happened. A returned timestamp is a lead, and only the footage inside the window confirms or kills it.</p>
+<p><a id="query-types-and-the-timestamps-you-get-back"></a></p>
+<h2>Query Types and the Timestamps You Get Back</h2>
+<p>The query type decides what kind of evidence comes back, and the evidence decides how much you can trust the result without opening the clip.</p>
+<table>
+<thead>
+<tr>
+<th>Query type</th>
+<th>Example query</th>
+<th>What the result shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speech</td>
+<td>the driver says turn left</td>
+<td>Spoken words with start and end time</td>
+</tr>
+<tr>
+<td>On-screen text</td>
+<td>exit sign or a shop name</td>
+<td>Frames where the text is visible</td>
+</tr>
+<tr>
+<td>Scene</td>
+<td>person entering the loading dock</td>
+<td>Frame range where the action happens</td>
+</tr>
+<tr>
+<td>Sound event</td>
+<td>glass breaking or horn</td>
+<td>Audio timestamp with matching frames</td>
+</tr>
+<tr>
+<td>Object state</td>
+<td>door left open</td>
+<td>Frames where the state holds</td>
+</tr>
+<tr>
+<td>Temporal</td>
+<td>alarm starts while the red light flashes</td>
+<td>One time window confirmed by both signals</td>
+</tr>
+</tbody>
+</table>
+<p><a id="why-one-channel-usually-fails"></a></p>
+<h3>Why One Channel Usually Fails</h3>
+<p>A speech-only search walks straight past silent events, and a visual-only search pulls in frames that look similar but show something unrelated. Research presented at the <a href="https://openaccess.thecvf.com/content/ICCV2025W/MRR%202025/papers/Dela_Rosa_Smart_Routing_for_Multimodal_Video_Retrieval_When_to_Search_What_ICCVW_2025_paper.pdf">ICCV 2025 workshop on multimodal video retrieval</a> found that routing queries across automatic speech recognition, OCR and visual indexes reduced computational overhead by <strong>41%</strong>, yet OCR routing accuracy reached only <strong>42.9%</strong> in single-modality tests because systems struggle to separate spoken words, subtitles and independent on-screen text. The same line of work points to a benchmark of <strong>53,000 untrimmed videos, 1,050 multimodal queries and 84,000 matches</strong>, while still reporting limits in long-video retrieval and multimodal reranking.</p>
+<p>So pick the channel that would contain the answer, and treat a cross-channel hit as stronger evidence than either channel alone. When words are hard to pin down, an image of the object or a reference clip works as the query instead: multimodal queries support text-to-video, image-to-video and video-to-video search through one API.</p>
+<blockquote>
+<p><strong>Practical rule:</strong> one condition per query. If a result spans more than 30 seconds, add a second condition and search again rather than watching through the noise.</p>
+</blockquote>
+<p><a id="pain-points-users-face-when-searching-by-link"></a></p>
+<h2>Pain Points Users Face When Searching by Link</h2>
+<p>A link is not a description. It says where a file is stored and nothing about minute fourteen, which is why so many searches begin with confidence and end with a manual scrub.</p>
+<p>The volume behind a single address explains why. YouTube reported <strong>more than 20 billion uploaded videos</strong> in April 2025, with an average of <strong>more than 20 million new videos uploaded per day</strong>, according to <a href="https://hype.ad/blog/trending-topics/how-many-videos-are-on-youtube-over-20-billion">Hype's report on the milestone</a>. That's roughly 231 uploads per second, and none of them arrive with a usable index of what happens inside.</p>
+<ul>
+<li><strong>Long recordings:</strong> a full day of dashcam or CCTV footage turns a simple question into an afternoon of scrubbing, and attention drops long before the timeline ends.</li>
+<li><strong>Links that stop working:</strong> expired shares, geo-restricted streams and permission-locked files return nothing useful, usually after you've already built the search around them.</li>
+<li><strong>Silent or dark footage:</strong> a missing audio track or a low-light scene hides the very event you were told happened.</li>
+<li><strong>Clock drift:</strong> audio and video disagree by fractions of a second, and cameras from different vendors disagree by more, so your timestamp lands on the right moment in the wrong clip.</li>
+<li><strong>Fragmented histories:</strong> fixed cameras, GoPro clips and phone recordings sit in separate folders with separate logins and no shared timeline.</li>
+<li><strong>Vague ranges:</strong> a correct video returned with a forty-minute window is barely more useful than no result at all.</li>
+</ul>
+<blockquote>
+<p><strong>What to fix first:</strong> if your results arrive as long windows, you don't have a search problem, you have a query problem. Add a condition before you add footage.</p>
+</blockquote>
+<p>Which pain point costs you the most time depends on your desk. Fleet and security teams lose hours to long recordings; ad editors lose them to vague ranges, because a cut needs a specific frame, not a general area.</p>
+<p><a id="physical-ai-and-multimodal-stacks-compared"></a></p>
+<h2>Physical AI and Multimodal Stacks Compared</h2>
+<p>A phone clip, a pair of glasses, and a robot camera follow the same four-link chain: a device records video and sound, the footage arrives by upload or stream, a search layer finds the moment, and an app shows the result. What changes from a pocket device to a machine is the input, and the question you are allowed to trust.</p>
+<table>
+<thead>
+<tr>
+<th>Stack or device</th>
+<th>Typical input</th>
+<th>Main search need</th>
+<th>Search focus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mobile apps (Swift, Kotlin, Flutter)</td>
+<td>Uploaded and streamed clips</td>
+<td>Find a moment in user media</td>
+<td>Video and audio timestamps</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>First-person video and sound</td>
+<td>Recall what was seen or heard</td>
+<td>Multimodal memory</td>
+</tr>
+<tr>
+<td>DashCam</td>
+<td>Continuous road video with cabin audio</td>
+<td>Find near-collisions, horns, reversing</td>
+<td>Frames plus audio</td>
+</tr>
+<tr>
+<td>GoPro</td>
+<td>Action clips from sport or travel</td>
+<td>Locate a specific action</td>
+<td>Frame-level scene search</td>
+</tr>
+<tr>
+<td>CCTV</td>
+<td>Fixed multi-camera footage</td>
+<td>Person, vehicle, alarm or glass break</td>
+<td>Cross-camera timelines</td>
+</tr>
+<tr>
+<td>Robotics vision</td>
+<td>Camera stream from a robot</td>
+<td>Person near a tool, package or motion</td>
+<td>Scene and object search</td>
+</tr>
+<tr>
+<td>Robotics audio</td>
+<td>Microphone stream</td>
+<td>Alarm, impact or spoken command</td>
+<td>Sound-event search</td>
+</tr>
+</tbody>
+</table>
+<p>Read the table as a map from query to evidence. A mobile search has to return a video or audio timestamp. Glasses have to return a recalled sight or sound you can replay. A robot vision hit has to show the person, package, or motion in the frame. A sound hit has to show the alarm, impact, or spoken command on the audio timeline. One stream alone is a candidate. Check the other before you act.</p>
+<p><img alt="A diagram comparing multimodal AI stacks for personal devices like phones and glasses versus robots and cameras." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/b1f94ed0-4cf8-489f-a2bb-1f07fc461bf8/search-video-by-link-ai-stack-comparison.jpg" /></p>
+<p><a id="where-vision-and-audio-have-to-agree"></a></p>
+<h3>Where Vision and Audio Have to Agree</h3>
+<p>Multimodal video and multimodal audio belong in pairs. A robot that sees a package still needs the sound of a dropped box before that event is confirmed. Glasses that record a conversation still need the frame that shows who was talking.</p>
+<p><a href="https://support.google.com/google-ads/answer/15290858?hl=en">Google's documentation for its video automation tools</a> describes scene-level processing that detects human faces, objects, logos, text and motion, and decides which elements to emphasize during reframing. It was built for advertising, but the mechanics map onto Physical AI: a robot, smart-glasses system, or edge camera has to distinguish entities, actions, and spatially important regions instead of relying on filenames and manual tags. The same check answers a vision query such as a person near a tool, a package on a bench, or motion around a restricted area. Replay the timestamp. If the frame does not show that entity, drop the hit.</p>
+<p>The failure that catches a reviewer is temporal context. An object appears for two seconds and vanishes. The camera pans. The useful frame is gone before anyone tags it. I would not treat a single-modality hit as settled in that case: vision has to name what is in frame, and audio has to name the sound at the same moment, or you say which stream is missing.</p>
+<p>V-Modal AI ships visual search for mobile, edge devices, smart glasses, and Physical AI devices as small, typed SDKs that drop into the apps and devices developers already build. On glasses, that gives the device a visual memory it can query any time. Packages are on the <a href="https://v-modal.com/developers">V-Modal AI developer hub</a>. The <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal AI visual video search SDK listing on DevHunt</a> is a directory entry for that SDK, not a row-by-row stack comparison.</p>
+<p><a id="dashcam-and-cctv-review-workflows"></a></p>
+<h2>Dashcam and CCTV Review Workflows</h2>
+<p>Start with the road. The <a href="https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813791">National Highway Traffic Safety Administration's 2024 crash data</a> reports <strong>39,254 motor-vehicle fatalities</strong>, including <strong>3,208 deaths in distraction-affected crashes, equal to 8.2% of all traffic fatalities</strong>. NHTSA also identifies backup cameras, technically called rearview video systems, as a driver-assistance technology that gives a direct view behind a vehicle and helps prevent backover crashes.</p>
+<p>That is the reason a fleet reviewer's query list reads the way it does: distraction, near-collision, reversing, pedestrian, horn. Each one is a short window in a long file, and the reviewer needs the window, not the file.</p>
+<p>The review desk is where those queries land.</p>
+<p><img alt="A person sitting at a desk reviewing video evidence from dashcams, CCTV, and smart glasses on a monitor." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/13b762bf-caad-42f2-8f57-aa45f31b584a/search-video-by-link-video-analytics.jpg" /></p>
+<p><a id="from-eight-cameras-to-one-timestamp-list"></a></p>
+<h3>From Eight Cameras to One Timestamp List</h3>
+<p>CCTV review is the same problem with more sources. A single reviewer can scan hours of footage for one visual indicator, such as a person entering the loading area or a vehicle moving through a gate, and V-Modal AI can scan hours of footage for one specific visual indicator in that kind of search. Audiovisual material is treated as its own evidence class too: the <a href="https://cde.ucr.cjis.gov/LATEST/Webapp">FBI Crime Data Explorer</a> keeps "Recordings - Audio Visual" as a distinct category among its law-enforcement data resources.</p>
+<ol>
+<li><strong>Collect the camera links with synced clocks.</strong> Every later timestamp inherits this step's accuracy, so fix the clocks before you search, not after.</li>
+<li><strong>Search one indicator per query.</strong> Mixed queries return mixed evidence, and you can't tell which signal fired.</li>
+<li><strong>Cross-check any sound near a visual event.</strong> An alarm, a shout or a glass break beside the frame you found is what turns a maybe into a maybe worth checking.</li>
+<li><strong>Log start and end times for every camera.</strong> The same event looks different from four angles, and the offset between them is itself evidence.</li>
+</ol>
+<p>Take a store with eight cameras and one reported incident near closing time. You search a person entering the loading area on the two cameras that cover it, cross-check a shout against the audio, and write down the window for each angle. The deliverable is that timestamp list, not a folder of clips.</p>
+<blockquote>
+<p><strong>Hand over times, not files.</strong> A reviewer who receives a log with camera name, start and end times and one line of evidence can verify your work in minutes.</p>
+</blockquote>
+<p><a id="ad-edits-and-e-commerce-clip-search"></a></p>
+<h2>Ad Edits and E-commerce Clip Search</h2>
+<p>Ad teams work the same search backwards. <a href="https://support.google.com/google-ads/answer/12828451?hl=en">Google Ads' Trim video tool</a> converts long advertising assets into shorter variants using AI that identifies important frames, with supported outputs covering <strong>6-second bumper ads, 10-second and 15-second skippable ads, and 15-second non-skippable ads</strong>. Google also states that its creative automation can detect scenes, faces, key objects, logos, text and motion, then reformat horizontal footage into square or vertical versions for mobile surfaces such as Shorts.</p>
+<p><a id="find-the-frame-before-you-cut"></a></p>
+<h3>Find the Frame Before You Cut</h3>
+<p>Search first, edit second. Locate the product demonstration, the logo frame and the call-to-action line, then build each format from those moments rather than cutting a long video and hoping the brand survived the trim. The pain point is that one source video needs several cuts and aspect ratios while keeping brand visibility and the strongest scenes intact.</p>
+<p>The demand side is measurable. In 2025, <strong>63% of consumers used YouTube to research products</strong>, making it the second-most-used product-research channel after Google, according to <a href="https://www.plainlyvideos.com/blog/video-marketing-statistics">Plainly Videos' survey</a> of more than 300 respondents. <a href="https://blog.hubspot.com/marketing/how-search-behaviors-are-changing">HubSpot's survey</a> of more than 700 consumers found <strong>42% expressed at least some interest in using visual search</strong> in the same year. Buyers are already looking inside video for products; the clips have to be findable.</p>
+<p>For e-commerce teams, V-Modal AI offers visual search that surfaces product clips from an image or a description, and for media asset owners and mobile apps it lets viewers jump to the precise scene inside a video catalog.</p>
+<p><a id="three-checks-before-any-cut"></a></p>
+<h3>Three Checks Before Any Cut</h3>
+<ul>
+<li><strong>Logo visible:</strong> the brand appears in frame for long enough to register at each duration you're exporting.</li>
+<li><strong>Product shown:</strong> the item being sold is on screen and identifiable, not just mentioned in the audio.</li>
+<li><strong>Call to action in frame:</strong> the line that asks for the click is inside the segment, not three seconds after it.</li>
+</ul>
+<p><a id="verify-a-match-before-you-act-on-it"></a></p>
+<h2>Verify a Match Before You Act on It</h2>
+<p>A returned timestamp is a claim about where something happened. It isn't evidence that anything happened, and the gap between those two is where people get burned.</p>
+<p>Check five things before you act: the source URL and the time it was fetched, the media version and whether it was re-encoded or edited, the relevant frames, the transcript or audio evidence, and the confidence score. Distinguish sharply between "the system found a matching moment" and "the event happened."</p>
+<p>Provenance helps, and it doesn't close the gap. <a href="https://spec.c2pa.org/specifications/specifications/2.4/explainer/Explainer.html">C2PA's specification explainer</a> describes provenance as the recorded history of an image, video, audio file, or document, and explicitly warns that provenance alone cannot establish whether content is truthful or factually accurate. The same resource notes limited understanding among people, including blind and sighted users, of how to interpret authenticity indicators, which is a usability problem as much as a metadata problem.</p>
+<blockquote>
+<p>The system found a matching moment. That sentence and the claim that the event happened are two different findings, and only one of them belongs in a report you sign.</p>
+</blockquote>
+<ol>
+<li><strong>Open the source.</strong> Confirm the link, the fetch time and the media version before you trust a frame.</li>
+<li><strong>Replay the segment with ten seconds of context on each side.</strong> Events rarely start at the exact second a window begins.</li>
+<li><strong>Compare audio timestamps with the frames.</strong> A horn that lands after the impact, or a shout that precedes the person entering frame, tells you about sync.</li>
+<li><strong>Record the evidence and the media version.</strong> A result you can't reproduce is a rumour with a timestamp.</li>
+</ol>
+<p>Be wary of links that are inaccessible, permission-restricted or dynamically altered, and of missing metadata. Developers can start with a test video through the V-Modal AI GitHub organization, where the SDKs and example code live, or through our developer hub; reviewers should keep an evidence log beside every search result.</p>
+<blockquote>
+<p><strong>A search match is a lead to verify, not proof.</strong></p>
+</blockquote>
+<hr />
+<p>V-Modal AI builds a visual memory layer for Physical AI, with multimodal video and audio search that returns frame-level and audio-timestamp results for mobile apps, smart glasses, CCTV systems and robots. If you want to see what link-based search does on your own footage, start with one test video and one query type. SDKs, example code and the developer hub are all available through <a href="https://github.com/v-modal">V-Modal AI</a>.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
