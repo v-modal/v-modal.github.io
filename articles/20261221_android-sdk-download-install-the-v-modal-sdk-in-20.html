@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Android SDK Download: Install the V-Modal SDK in 2026</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Android SDK Download: Install the V-Modal SDK in 2026</h1>
+    <p>You spin up a fresh Linux CI runner or grab a clean laptop to compile a companion app for smart glasses or a fleet dashcam. You search for an <strong>Android SDK download</strong>, land on a giant IDE installer, and lose an hour clicking through setup wizards your build host doesn't even have a screen to render. Worse, Gradle still throws a missing-platform error the moment you run your first build.</p>
+<p>Most Android setup guides assume you will install Android Studio, yet plenty of mobile and edge teams never open the IDE at all. CI pipelines, robotics controllers, and IoT gateways need reproducible command-line toolchains, not a multi-gigabyte graphical editor that someone has to configure by hand on every machine.</p>
+<p>The fix is simple in concept. The SDK is not one installer. It is a set of separately versioned packages, and your workload only needs some of them. A dashcam companion app that ships to devices needs platform-tools and exactly one platform package. It does not need an emulator image, because camera sensors and Bluetooth links barely behave inside one anyway.</p>
+<p>Map the exact packages your build requires, then pin every version in your CI config. Do that, and builds stay fast and identical across every machine on your team, whether that machine is a developer laptop or a headless runner in a data center.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#which-android-sdk-packages-you-actually-need">Which Android SDK Packages You Actually Need</a></li>
+<li><a href="#matching-packages-to-your-device-stack">Matching Packages to Your Device Stack</a></li>
+<li><a href="#three-quick-readiness-checks">Three Quick Readiness Checks</a></li>
+<li><a href="#choosing-a-target-api-level-for-mobile-and-edge-builds">Choosing a Target API Level for Mobile and Edge Builds</a></li>
+<li><a href="#balancing-modern-apis-with-multimodal-hardware-compatibility">Balancing Modern APIs with Multimodal Hardware Compatibility</a></li>
+<li><a href="#how-to-install-the-command-line-android-sdk">How to Install the Command-Line Android SDK</a></li>
+<li><a href="#what-a-clean-headless-install-looks-like">What a Clean Headless Install Looks Like</a></li>
+<li><a href="#set-up-android-studio-and-connect-the-v-modal-sdk">Set Up Android Studio and Connect the V-Modal SDK</a></li>
+<li><a href="#confirming-your-sdk-path-in-android-studio">Confirming Your SDK Path in Android Studio</a></li>
+<li><a href="#wiring-the-v-modal-android-sdk-into-your-app">Wiring the V-Modal Android SDK into Your App</a></li>
+<li><a href="#when-to-pick-flutter-or-robotics-instead">When to Pick Flutter or Robotics Instead</a></li>
+<li><a href="#fix-download-path-and-build-failures">Fix Download, Path and Build Failures</a></li>
+<li><a href="#five-recurring-toolchain-pain-points">Five Recurring Toolchain Pain Points</a></li>
+<li><a href="#the-offline-and-proxy-playbook">The Offline and Proxy Playbook</a></li>
+<li><a href="#where-video-and-audio-search-fits-physical-ai-use-cases">Where Video and Audio Search Fits Physical AI Use Cases</a></li>
+<li><a href="#practical-workflows-across-media-fleet-and-robotics-stacks">Practical Workflows Across Media, Fleet, and Robotics Stacks</a></li>
+<li><a href="#separating-event-retrieval-from-biometric-identification">Separating Event Retrieval from Biometric Identification</a></li>
+<li><a href="#run-your-first-upload-and-search-today">Run Your First Upload and Search Today</a></li>
+<li><a href="#picking-your-target-sdk-and-next-steps">Picking Your Target SDK and Next Steps</a></li>
+</ul>
+<p><a id="which-android-sdk-packages-you-actually-need"></a></p>
+<h2>Which Android SDK Packages You Actually Need</h2>
+<p>The Android SDK isn't a single binary. According to the <a href="https://developer.android.com/tools">Android developer tools documentation</a>, it's a collection of separately installable packages, with standalone command-line archives available for Windows, Intel Mac, Apple-silicon Mac, and Linux alongside independently downloadable <strong>Platform Tools</strong> for <code>adb</code> and <code>fastboot</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Package</th>
+<th style="text-align: left;">What it provides</th>
+<th style="text-align: left;">Needed for a V-Modal build?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Command-line tools</td>
+<td style="text-align: left;"><code>sdkmanager</code> for listing and installing packages</td>
+<td style="text-align: left;">Yes, for headless or CI builds</td>
+</tr>
+<tr>
+<td style="text-align: left;">Platform-tools</td>
+<td style="text-align: left;"><code>adb</code> and <code>fastboot</code> for device debugging</td>
+<td style="text-align: left;">Yes, to sideload and test on a device</td>
+</tr>
+<tr>
+<td style="text-align: left;">Build-tools</td>
+<td style="text-align: left;">Build utilities matched to the compile SDK</td>
+<td style="text-align: left;">Yes, one version matching <code>compileSdk</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Platform package</td>
+<td style="text-align: left;">Android APIs for one API level</td>
+<td style="text-align: left;">Yes, only the target you compile against</td>
+</tr>
+<tr>
+<td style="text-align: left;">Emulator</td>
+<td style="text-align: left;">Virtual devices for testing</td>
+<td style="text-align: left;">Optional, skip for device-only work</td>
+</tr>
+<tr>
+<td style="text-align: left;">Android Studio</td>
+<td style="text-align: left;">Full IDE with Gradle sync and editor</td>
+<td style="text-align: left;">Optional, the command-line path works without it</td>
+</tr>
+</tbody>
+</table>
+<p><a id="matching-packages-to-your-device-stack"></a></p>
+<h3>Matching Packages to Your Device Stack</h3>
+<p>Traditional <strong>media content</strong> developers editing UI layouts interactively often keep Android Studio and a virtual device image installed on their workstations. <strong>Physical AI</strong> and <strong>robotics</strong> engineers work under different constraints because camera sensors, microphones, and wearable Bluetooth links don't behave cleanly inside an emulator anyway.</p>
+<p>Say you're compiling a Kotlin companion app for <strong>smart glasses</strong> on a Linux CI runner. That runner needs command-line tools, platform-tools, one matching build-tools release, and a single compile platform package. You can skip both the emulator and Android Studio, cutting container size and download time dramatically.</p>
+<p>A developer laptop that sideloads APKs onto a test phone or pairs with a <strong>GoPro</strong> companion app takes a similarly lean footprint. Install standalone platform-tools so <code>adb</code> works over USB-C or Wi-Fi TCP/IP, and add Android Studio only if you want interactive layout inspection and Kotlin debugging.</p>
+<p><a id="three-quick-readiness-checks"></a></p>
+<h3>Three Quick Readiness Checks</h3>
+<p>Before you pull dependencies or write a line of Kotlin, run three quick sanity checks on your build environment.</p>
+<ul>
+<li><strong>Lock Your Compile SDK:</strong> Read <code>compileSdk</code> in your app module's Gradle file so you download only the API platform your code compiles against.</li>
+<li><strong>Align Your Build-Tools Version:</strong> Match your build-tools package directly to your chosen <code>compileSdk</code> rather than pulling several legacy versions by habit.</li>
+<li><strong>Confirm Device Visibility with ADB:</strong> Enable USB debugging on your target phone or headset, plug it in, and run <code>adb devices</code> to confirm the host prints a valid serial number instead of an unauthorized status.</li>
+</ul>
+<p><a id="choosing-a-target-api-level-for-mobile-and-edge-builds"></a></p>
+<h2>Choosing a Target API Level for Mobile and Edge Builds</h2>
+<p>A phone app, a smart-glasses companion, a dashcam client, and a CCTV viewer do not share one API floor. Pin <code>compileSdk</code>, <code>targetSdk</code>, and <code>minSdk</code> per build, then install only the platform package those numbers name. That pin is what makes the Gradle build reproducible. It is not a reason to download every Android release.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Android version</th>
+<th style="text-align: left;">API level</th>
+<th style="text-align: left;">Target decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Android 16</td>
+<td style="text-align: left;">36</td>
+<td style="text-align: left;">Set <code>targetSdk</code> here once Play requires this release for new apps and updates</td>
+</tr>
+<tr>
+<td style="text-align: left;">Android 15</td>
+<td style="text-align: left;">35</td>
+<td style="text-align: left;">A practical compile target for current phone builds that need recent media APIs</td>
+</tr>
+<tr>
+<td style="text-align: left;">Android 14</td>
+<td style="text-align: left;">34</td>
+<td style="text-align: left;">A solid minimum for phones already on a recent release</td>
+</tr>
+<tr>
+<td style="text-align: left;">Android 13</td>
+<td style="text-align: left;">33</td>
+<td style="text-align: left;">Keep this tier when older phones and vehicle head units are still in the field</td>
+</tr>
+<tr>
+<td style="text-align: left;">Android 12</td>
+<td style="text-align: left;">32</td>
+<td style="text-align: left;">Support it only if your installed base still depends on it</td>
+</tr>
+<tr>
+<td style="text-align: left;">Android 5.0 and up</td>
+<td style="text-align: left;">21</td>
+<td style="text-align: left;">The historical floor for very broad coverage, and a poor fit for modern video upload</td>
+</tr>
+</tbody>
+</table>
+<p>Play policy sets <code>targetSdk</code> for new apps and updates. Wear OS, Automotive, TV, and XR follow their own store bars, so a glasses or vehicle build can sit on a different requirement than a phone app. None of those rules choose <code>minSdk</code>. The <a href="https://developer.android.com/about/dashboards">Android distribution dashboard</a> shows how slowly active devices leave older releases, which is why a store-compliant target can still leave phones and head units a full API generation behind.</p>
+<p><a id="balancing-modern-apis-with-multimodal-hardware-compatibility"></a></p>
+<h3>Balancing Modern APIs with Multimodal Hardware Compatibility</h3>
+<p>Hardware video codecs, GPU decode, background microphone capture, and scoped storage permissions change between these levels. On a multimodal video or audio app, that gap shows up as a failed upload or a clip that will not play back, not as a lint warning.</p>
+<p>Match the platform package to the device class:</p>
+<ul>
+<li>Phone and tablet: <code>platforms;android-35</code> or <code>platforms;android-36</code>, whichever <code>compileSdk</code> you locked.</li>
+<li>Smart glasses: the phone platform when the companion is an ordinary Android app. Switch to the Wear or XR platform only when the glasses runtime is that form factor.</li>
+<li>Dashcam and CCTV companions: hold <code>minSdk</code> at API 33 if head units and older phones still pair with the camera, and test the video transfer on both that floor and the target OS.</li>
+</ul>
+<blockquote>
+<p><strong>Target rule:</strong> Compile and target the newest API level Play distribution requires, set <code>minSdk</code> to the lowest level your codecs and storage code still support, and do not drop a widely deployed tier only because a newer platform package exists.</p>
+</blockquote>
+<p>For a dashcam app on Google Play, I would set <code>targetSdk</code> to the current Play requirement, hold <code>minSdk</code> at 33, and run the video transfer on an API 33 head unit and a current phone before release. A glasses or CCTV build uses the same rule with its own device floor, so each project pins one platform package instead of a shared "latest SDK" guess.</p>
+<p><a id="how-to-install-the-command-line-android-sdk"></a></p>
+<h2>How to Install the Command-Line Android SDK</h2>
+<p>A clean command-line <strong>Android SDK download</strong> takes less than ten minutes once you avoid the directory-nesting trap that breaks most first-time setups. The following flow shows how a single shared root keeps every project pointing at the same local packages.</p>
+<p><img alt="A three-step infographic showing how to install and manage the command-line Android SDK using a shared root folder." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/59124573-3a4c-4823-b597-0dcf7e11cad0/android-sdk-download-installation-guide.jpg" /></p>
+<p>Google's <a href="https://developer.android.com/tools/sdkmanager">Android <code>sdkmanager</code> documentation</a> explicitly supports headless setup on servers without a graphical interface, making <code>sdkmanager</code> your primary tool for listing, installing, updating, and removing SDK components. Follow these eight steps to provision a reproducible host.</p>
+<ol>
+<li><strong>Create one dedicated SDK root outside every repository.</strong> Place a folder such as <code>~/android-sdk</code> in your home or opt directory so Android apps, Flutter projects, and edge services all share one copy of the toolchain instead of duplicating packages across project folders.</li>
+<li><strong>Download and unpack Command-Line Tools once.</strong> Grab the official archive matching your OS and CPU architecture, then extract it into a temporary directory first so you can inspect its folder structure cleanly.</li>
+<li><strong>Place the extracted contents directly inside <code>cmdline-tools/latest</code>.</strong> Move <code>bin</code>, <code>lib</code>, <code>NOTICE.txt</code>, and <code>source.properties</code> so they sit straight under <code>&lt;sdk-root&gt;/cmdline-tools/latest/</code>. Extracting one directory too deep creates <code>cmdline-tools/cmdline-tools/bin</code>, which is the single most common reason shells fail to find <code>sdkmanager</code>.</li>
+<li><strong>Inspect exact package identifiers.</strong> Run <code>sdkmanager --list</code> from <code>&lt;sdk-root&gt;/cmdline-tools/latest/bin</code> to see every available platform, build-tools release, and tool string for your host.</li>
+<li><strong>Install only the packages your project calls.</strong> Fetch <code>platform-tools</code>, the exact <code>build-tools;&lt;version&gt;</code> matching your <code>compileSdk</code>, and <code>platforms;android-&lt;level&gt;</code>. Skip emulator system images completely on headless servers.</li>
+<li><strong>Accept licenses and pin exact versions.</strong> Run <code>sdkmanager --licenses</code> interactively on a workstation, or accept them non-interactively in CI scripts. Always lock exact version strings in your build configuration instead of relying on <code>latest</code>, which drifts whenever Google ships an update.</li>
+<li><strong>Export <code>ANDROID_HOME</code> and update <code>PATH</code>.</strong> Point <code>ANDROID_HOME</code> (and <code>ANDROID_SDK_ROOT</code> if older plugins check it) at your shared root, then append both <code>cmdline-tools/latest/bin</code> and <code>platform-tools</code> to your shell <code>PATH</code>.</li>
+<li><strong>Verify with <code>adb</code> and a clean Gradle build.</strong> Confirm the expected subdirectories exist inside your root, run <code>adb version</code>, and execute <code>./gradlew clean assembleDebug</code> on a test project.</li>
+</ol>
+<p><a id="what-a-clean-headless-install-looks-like"></a></p>
+<h3>What a Clean Headless Install Looks Like</h3>
+<blockquote>
+<p>When <code>adb version</code> prints its build string, <code>sdkmanager --licenses</code> exits cleanly, and a fresh Gradle build finishes with zero SDK location errors, your toolchain is ready for daily use.</p>
+</blockquote>
+<p>Once those checks pass on one Linux host, freeze the exact <code>sdkmanager</code> invocation inside your Dockerfile or CI script. Every build agent and new team laptop will then pull the exact same binaries without manual intervention.</p>
+<p><a id="set-up-android-studio-and-connect-the-v-modal-sdk"></a></p>
+<h2>Set Up Android Studio and Connect the V-Modal SDK</h2>
+<p>A typical failure looks like this: your companion app builds fine on your workstation in Android Studio, then the CI runner rejects the same commit because the IDE and the headless toolchain point at different SDK roots. Connecting Android Studio to the shared SDK root you installed from the command line keeps both paths aligned, whether you are debugging a phone app, a smart glasses client, or a dashcam build at your desk.</p>
+<p><img alt="A desktop workspace showing Android Studio software development with an SDK connected to glasses, dashcam, and phone apps." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/fefadd06-0f45-44f0-a39b-b4d67589917c/android-sdk-download-android-development.jpg" /></p>
+<p><a id="confirming-your-sdk-path-in-android-studio"></a></p>
+<h3>Confirming Your SDK Path in Android Studio</h3>
+<p>Run the Android Studio Setup Wizard on an online machine, since the <a href="https://developer.android.com/studio/intro/studio-config">Android Studio configuration guide</a> notes that Setup Wizard synchronization, Gradle initialization, remote repositories, and version updates all require connectivity. Once that first sync completes, open <strong>Settings</strong>, select <strong>Languages &amp; Frameworks</strong>, and click <strong>Android SDK</strong> before writing any Kotlin. Verify two things: the Android SDK Location points straight to your shared root, and the platform checkbox matching your <code>compileSdk</code> is ticked. If the wizard installed a second copy of the SDK under your user directory, repoint the location field here rather than maintaining two parallel installs.</p>
+<p>Skip this graphical block completely on headless build runners and rely solely on the command-line workflow.</p>
+<p><a id="wiring-the-v-modal-android-sdk-into-your-app"></a></p>
+<h3>Wiring the V-Modal Android SDK into Your App</h3>
+<p>The native Android Kotlin SDK (<code>com.vmodal.vmodal-sdk-android</code>) is published in the <code>v-modal/vmodal_sdk_android</code> repository and drops straight into an existing Gradle project.</p>
+<ol>
+<li><strong>Confirm <code>sdk.dir</code> and baseline Gradle sync.</strong> Open <code>local.properties</code> at the root of your Android project, verify <code>sdk.dir=/path/to/android-sdk</code> matches your shared folder, and run Gradle sync until your baseline app compiles cleanly. Fix this foundation first, because every later step fails if the IDE builds against a different SDK than your terminal.</li>
+<li><strong>Pull current coordinates from the repository README.</strong> Open <code>v-modal/vmodal_sdk_android</code> inside the V-Modal AI GitHub organization and read the README for the latest dependency line rather than copying version numbers from older blog posts. Pin that exact version string in your build file so a rebuild six months from now resolves the same artifact.</li>
+<li><strong>Add the dependency to your app module.</strong> Paste the current implementation coordinate into your module's Gradle dependencies block and trigger another sync so Gradle pulls the typed library.</li>
+<li><strong>Request your API key through the contact page.</strong> API keys are requested through the contact page on v-modal.com, so start there before you write any integration code.</li>
+<li><strong>Load the key into <code>BuildConfig</code>, never source control.</strong> Keep <code>local.properties</code> in <code>.gitignore</code>, add a <code>vmodalApiKey=YOUR_KEY</code> entry there or in a CI environment variable, and wire it inside your module Gradle file with <code>buildConfigField("String", "VMODAL_API_KEY", "\"$vmodalKey\"")</code> alongside <code>buildFeatures { buildConfig = true }</code>.</li>
+<li><strong>Initialize the SDK once at startup.</strong> Configure the client inside your <code>Application</code> class or dependency injection graph using the exact class names documented in the repository README, passing <code>BuildConfig.VMODAL_API_KEY</code>.</li>
+</ol>
+<p>Confirm the integration by building the debug APK and verifying in the debugger that your key populates <code>BuildConfig.VMODAL_API_KEY</code> at runtime without ever printing to Logcat.</p>
+<p><a id="when-to-pick-flutter-or-robotics-instead"></a></p>
+<h3>When to Pick Flutter or Robotics Instead</h3>
+<p>The native Kotlin SDK is the right package for Android-only companion apps, but it is one piece of a wider family, and picking the wrong package costs you a rewrite. If your mobile app must ship on both Android and iOS from one codebase, use the released Flutter SDK instead of maintaining two native wrappers. For embedded Linux edge hubs, IoT gateways, or autonomous machines, reach for the released Robotics SDK. Both share the same typed surface and the same media handling as the Kotlin library, including signed streaming URLs, chunked multipart uploads, and real progress cancellation for large video archives, so search code you write against one port carries over when a project grows from a phone companion into a smart glasses or camera build.</p>
+<p><a id="fix-download-path-and-build-failures"></a></p>
+<h2>Fix Download, Path and Build Failures</h2>
+<p>Most SDK headaches show up after the initial setup, usually when a second developer clones the repo or a CI pipeline rotates to a clean container image. Start with the symptom table below before reinstalling anything.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Symptom</th>
+<th style="text-align: left;">Likely cause</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>sdkmanager</code> not found</td>
+<td style="text-align: left;">Archive extracted one folder too deep</td>
+<td style="text-align: left;">Move the contents so <code>bin</code> sits under <code>cmdline-tools/latest</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Gradle cannot find the SDK</td>
+<td style="text-align: left;"><code>ANDROID_HOME</code> or <code>ANDROID_SDK_ROOT</code> unset, or <code>sdk.dir</code> missing</td>
+<td style="text-align: left;">Export the variable and set <code>sdk.dir</code> in <code>local.properties</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Build fails on a missing platform</td>
+<td style="text-align: left;">Target API platform not installed</td>
+<td style="text-align: left;">Install the platform that matches <code>compileSdk</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Build fails after an upgrade</td>
+<td style="text-align: left;">Java and Android Gradle Plugin versions incompatible</td>
+<td style="text-align: left;">Align the JDK and plugin versions with the SDK documentation</td>
+</tr>
+<tr>
+<td style="text-align: left;">Downloads stall on a corporate network</td>
+<td style="text-align: left;">Proxy or blocked network</td>
+<td style="text-align: left;">Configure the proxy and pre-cache packages in an offline bundle</td>
+</tr>
+<tr>
+<td style="text-align: left;">Builds differ between machines</td>
+<td style="text-align: left;">Versions left on <code>latest</code></td>
+<td style="text-align: left;">Pin package versions in the build configuration</td>
+</tr>
+</tbody>
+</table>
+<p><a id="five-recurring-toolchain-pain-points"></a></p>
+<h3>Five Recurring Toolchain Pain Points</h3>
+<p>Even though Android Studio can operate offline once configured, the Android Studio configuration guide notes that it still needs connectivity for Setup Wizard synchronization, remote repositories, third-party libraries, Gradle initialization, and version updates. Combined with Android 16's minor-SDK release model, treating "latest" as automatically safe invites subtle breakage across teams.</p>
+<ul>
+<li><strong>Works-on-My-Laptop Drift:</strong> A developer workstation accumulates old platforms and build tools over months, so a clean CI runner fails on packages nobody remembered to declare.</li>
+<li><strong>Corporate Proxy Timeouts:</strong> Strict outbound firewalls can stall <code>sdkmanager</code> and Gradle downloads until you declare proxy hosts explicitly.</li>
+<li><strong>Air-Gapped Edge Build Hosts:</strong> Industrial robotics controllers and on-premise surveillance build boxes often sit on isolated networks with zero outbound internet access.</li>
+<li><strong>Floating Version Drift:</strong> Leaving <code>build-tools</code> or command-line tools unpinned means two checkouts of the exact same Git commit can link against different tool versions weeks apart.</li>
+<li><strong>JDK and AGP Mismatches:</strong> Upgrading either Java or the Android Gradle Plugin without checking the official compatibility matrix breaks compilation right after a routine IDE update.</li>
+</ul>
+<p><a id="the-offline-and-proxy-playbook"></a></p>
+<h3>The Offline and Proxy Playbook</h3>
+<p>When bandwidth, firewalls, or air-gapped edge environments restrict direct downloads, provision your SDK as a versioned artifact rather than fetching it live on every build.</p>
+<ol>
+<li><strong>Pre-cache on a connected host.</strong> Run <code>sdkmanager --list</code> on an internet-connected machine, then install the exact pinned platform, build-tools, and platform-tools your build requires.</li>
+<li><strong>Relocate the complete SDK directory.</strong> Archive and copy that entire root folder onto the offline host, then point <code>ANDROID_HOME</code> and <code>local.properties</code> straight at the relocated path.</li>
+<li><strong>Declare proxy settings in both tools.</strong> Pass your corporate proxy host and port to <code>sdkmanager</code> via CLI flags and mirror the same host and port inside <code>gradle.properties</code> for Gradle artifact resolution.</li>
+<li><strong>Commit a toolchain version lock.</strong> Keep your verified JDK, Android Gradle Plugin, platform, and build-tools versions in a checked-in lock file right beside the project so upgrades happen intentionally.</li>
+</ol>
+<blockquote>
+<p>Before editing a single line of Kotlin on a broken build host, run <code>sdkmanager --list_installed</code> and compare its output against a working machine.</p>
+</blockquote>
+<p><a id="where-video-and-audio-search-fits-physical-ai-use-cases"></a></p>
+<h2>Where Video and Audio Search Fits Physical AI Use Cases</h2>
+<p>A dashcam build, a smart-glasses companion app, and a CCTV archive browser can all query the same video catalog, but they do not ship the same packages. Once your Android toolchain builds cleanly, the engineering work shifts to matching the right SDK artifact to your device tier and handling continuous <strong>Multimodal Video</strong> and <strong>Multimodal Audio</strong> streams across heterogeneous hardware.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Device stack</th>
+<th style="text-align: left;">Typical input</th>
+<th style="text-align: left;">Example query</th>
+<th style="text-align: left;">Watch point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Mobile app</td>
+<td style="text-align: left;">User uploads and gallery clips</td>
+<td style="text-align: left;">Find the segment where a product appears</td>
+<td style="text-align: left;">Personal data in uploaded media</td>
+</tr>
+<tr>
+<td style="text-align: left;">Smart glasses</td>
+<td style="text-align: left;">First-person video and audio</td>
+<td style="text-align: left;">Find when a spoken instruction was given</td>
+<td style="text-align: left;">Notice to people being recorded</td>
+</tr>
+<tr>
+<td style="text-align: left;">Dashcam</td>
+<td style="text-align: left;">Forward and cabin video</td>
+<td style="text-align: left;">Locate a braking event in a trip</td>
+<td style="text-align: left;">Retention and access to footage</td>
+</tr>
+<tr>
+<td style="text-align: left;">GoPro or action camera</td>
+<td style="text-align: left;">Sports and field footage</td>
+<td style="text-align: left;">Find the moment a jump starts</td>
+<td style="text-align: left;">Footage containing bystanders</td>
+</tr>
+<tr>
+<td style="text-align: left;">CCTV</td>
+<td style="text-align: left;">Fixed camera archives</td>
+<td style="text-align: left;">Retrieve a vehicle arrival in a defined window</td>
+<td style="text-align: left;">Biometric identification rules</td>
+</tr>
+<tr>
+<td style="text-align: left;">Robotics</td>
+<td style="text-align: left;">Onboard camera and microphone streams</td>
+<td style="text-align: left;">Find when an arm paused</td>
+<td style="text-align: left;">Identifying people in the environment</td>
+</tr>
+<tr>
+<td style="text-align: left;">Advertisement editing</td>
+<td style="text-align: left;">Campaign footage</td>
+<td style="text-align: left;">Find every frame with the logo</td>
+<td style="text-align: left;">Rights to the footage used</td>
+</tr>
+</tbody>
+</table>
+<p>A clear visual map helps align product, legal, and engineering teams on what each device tier captures and which guardrails apply.</p>
+<p><img alt="A chart illustrating physical AI use cases, typical inputs, sample queries, and rules for video and audio search." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/d4ece293-629d-4ee4-8647-ae13eabf108e/android-sdk-download-physical-ai.jpg" /></p>
+<p><a id="practical-workflows-across-media-fleet-and-robotics-stacks"></a></p>
+<h3>Practical Workflows Across Media, Fleet, and Robotics Stacks</h3>
+<p>Match the package to the hardware before writing any query code. A phone or tablet app pulls the native Kotlin artifact <code>com.vmodal.vmodal-sdk-android</code> from the <code>v-modal/vmodal_sdk_android</code> repository, a glasses or camera build integrates the Smart Glasses / IoT / Camera SDK, and a robotics hub integrates the Robotics SDK. All of them share a uniform, typed surface, so a query written against one client reads the same on another. Pin the exact SDK version in your dependency lockfile: these clients stream large archives through signed URLs and chunked multipart uploads with real cancellation, and an unpinned dependency turns a reproducible build into a moving target.</p>
+<p>Traditional <strong>media content</strong> apps deal with bounded clips uploaded intentionally by a user or studio. <strong>Physical AI</strong> and <strong>robotics</strong> stacks operate on long, noisy, real-world captures where nobody manually tags scenes during recording.</p>
+<p>In <strong>advertisement video editing</strong>, a creative team searches hours of raw campaign shoots for every frame showing a product or brand mark instead of scrubbing timelines manually. In fleet operations, a manager narrows a full day of <strong>dashcam</strong> video down to a single sudden braking event or horn blast. For <strong>CCTV</strong> and <strong>video surveillance</strong>, a security integrator pulls a narrow incident window from a fixed archive rather than reviewing overnight footage manually.</p>
+<p>Audio matters just as much as frames on edge hardware. Across <strong>vision for robotics</strong> and <strong>audio for robotics</strong>, searching an onboard camera and microphone stream lets engineers jump directly to a robotic arm pause, a safety alarm, a vehicle horn, or a spoken operator instruction. The integration flow behind this, where natural-language queries map back to exact timestamps without manual tagging, is documented on the V-Modal developer hub at v-modal.com/developers, with the SDK sources hosted under the "V-Modal AI - Visual VideoSearch Stack" GitHub organization. The released artifact is publicly referenced as the <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal visual video search SDK</a>, and the underlying repositories can be starred to follow new releases.</p>
+<p><a id="separating-event-retrieval-from-biometric-identification"></a></p>
+<h3>Separating Event Retrieval from Biometric Identification</h3>
+<p>Retrieving an event, such as a delivery van, an alarm sound, or a spoken phrase, sits on a completely different legal footing from identifying a person. Under the <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai">EU Artificial Intelligence Act regulatory framework</a>, untargeted scraping of internet or CCTV material to build facial-recognition databases has been prohibited since February 2025, the high-risk obligations for most Annex III systems, including certain biometric and critical-infrastructure uses, apply from 2 August 2026, and systems embedded in regulated products follow from 2 August 2027.</p>
+<p>The <a href="https://digital-strategy.ec.europa.eu/en/faqs/navigating-ai-act">European Commission AI Act FAQs</a> also draw a sharp line between real-time facial recognition in public spaces, which is tightly restricted, and post-event analysis, which requires a targeted, legally obtained, closed set of footage. Guidance under <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">Regulation (EU) 2024/1689</a> notes how fixed stadium or private-property CCTV cameras cross into post-remote biometric identification when captured faces are matched against a biometric database.</p>
+<p>Design your <strong>Physical AI</strong> search layer strictly around event retrieval rather than identity matching. Whether you are querying a spoken phrase captured on <strong>smart glasses</strong>, an alarm on a <strong>robotics</strong> microphone, or a vehicle inside a <strong>CCTV</strong> archive, implement clear recording notice for people nearby, enforce short retention windows, restrict query permissions, and log every access request from day one. That logging discipline is far cheaper to build into the first prototype than to retrofit after a legal review.</p>
+<p><a id="run-your-first-upload-and-search-today"></a></p>
+<h2>Run Your First Upload and Search Today</h2>
+<p>Don't wait for a complete production backend to prove your <strong>Android SDK download</strong> and client integration work end to end. Adding the SDK, configuring your API key, uploading a clip, and searching your first moment takes just minutes.</p>
+<p>Run this five-step smoke test today to validate your entire local stack.</p>
+<ol>
+<li><strong>Confirm your SDK configuration.</strong> Verify that <code>com.vmodal.vmodal-sdk-android</code> resolves cleanly in Gradle and reads your API key from <code>BuildConfig</code>.</li>
+<li><strong>Capture a 30-to-60-second test video.</strong> Record one obvious visual or audio event on your test device, such as setting a red mug on a table, opening a toolbox, or speaking a clear instruction.</li>
+<li><strong>Upload the clip and run a natural-language query.</strong> Pass a plain-English phrase describing that exact moment.</li>
+<li><strong>Check the returned timestamp against the source file.</strong> Scrub to the returned time segment and confirm the SDK lands squarely on the action or spoken phrase.</li>
+<li><strong>Inspect connectivity before editing code.</strong> If an upload or query drags far longer than expected, test your network throughput, proxy rules, and key configuration before rewriting your client logic.</li>
+</ol>
+<p><a id="picking-your-target-sdk-and-next-steps"></a></p>
+<h3>Picking Your Target SDK and Next Steps</h3>
+<p>Choose the native <strong>Kotlin SDK</strong> when you're shipping an Android-only mobile or smart-glasses companion app, pick the <strong>Flutter SDK</strong> when one codebase must serve both Android and iOS, and use the <strong>Robotics SDK</strong> for Linux edge hubs and autonomous platforms. Every repository and its current README live inside the V-Modal AI GitHub organization, backed by setup docs on our developer hub and direct engineering help in our Discord community with the team. Once your first test clip returns the right timestamp, your SDK install is finished, and your next sprint belongs to permissions, retention limits, and access controls for your real-world deployment.</p>
+<hr />
+<p>V-Modal AI ships lightweight, typed SDKs that bring multimodal video and audio search directly to Android companion apps, Flutter builds, smart glasses, and robotics edge hardware. Pull the latest dependency coordinates, inspect working sample projects, and start testing natural-language moment retrieval in your own codebase at <a href="https://github.com/v-modal">V-Modal AI</a>.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
