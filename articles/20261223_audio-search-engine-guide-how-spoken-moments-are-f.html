@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Audio Search Engine Guide: How Spoken Moments Are Found</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Audio Search Engine Guide: How Spoken Moments Are Found</h1>
+    <p>You know the sentence is in there somewhere. A colleague read a figure out loud during a long meeting, a driver said something a second before the horn, a customer gave an address across a counter, and all you have is a file and a rough memory of when it happened.</p>
+<p>The things people reach for first, file names, folders, dates, tell you nothing about what was said or what took place inside the recording. An <strong>audio search engine</strong> answers the question you asked: where, to the second, is the moment I'm describing.</p>
+<p>Searching recorded audio isn't the same problem as transcribing it. A transcript gives you one long text file, while a search has to hand back a time range, a confidence level, and enough context for someone to check the answer by pressing play. Because almost every camera now records sound, that same question lands on dashcams, CCTV archives, smart glasses and robot logs.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#what-an-audio-search-engine-returns-and-how-it-got-here">What an Audio Search Engine Returns and How It Got Here</a></li>
+<li><a href="#four-things-people-ask-an-audio-search-engine-for">Four Things People Ask an Audio Search Engine For</a></li>
+<li><a href="#physical-ai-robotics-and-media-compared-side-by-side">Physical AI, Robotics and Media Compared Side by Side</a></li>
+<li><a href="#what-changes-between-domains">What Changes Between Domains</a></li>
+<li><a href="#which-device-stacks-run-audio-search-and-where">Which Device Stacks Run Audio Search and Where</a></li>
+<li><a href="#real-examples-from-ads-robotics-and-surveillance">Real Examples from Ads, Robotics and Surveillance</a></li>
+<li><a href="#dashcams-traffic-review-and-surveillance">Dashcams, Traffic Review and Surveillance</a></li>
+<li><a href="#pain-points-that-make-manual-review-fail">Pain Points That Make Manual Review Fail</a></li>
+<li><a href="#test-a-timestamped-search-on-your-own-footage">Test a Timestamped Search on Your Own Footage</a></li>
+</ul>
+<p><a id="what-an-audio-search-engine-returns-and-how-it-got-here"></a></p>
+<h2>What an Audio Search Engine Returns and How It Got Here</h2>
+<p>A council finance officer has a 90-minute committee recording and a resident's question about one budget figure that was read aloud. Scrubbing the file by hand would take an hour and could still miss it. She types "capital budget for road resurfacing" into a search box and gets back a segment that starts at <strong>00:41:12</strong> and runs 22 seconds, with the surrounding sentence in text and a confidence score attached. She presses play, confirms the figure, and forwards the clip.</p>
+<p>That is what an <strong>audio search engine</strong> does. It takes recorded or live speech, sounds and events, finds the moments that match a description of what you want, and returns <strong>time intervals</strong> rather than whole files.</p>
+<p>A library makes the difference obvious. The catalog finds the book. An audio search engine finds the page and the second someone read it out. The first is a metadata job; the second needs the contents of the recording to be searchable at all.</p>
+<p>Most first deployments still look like the scene below, a person working through transcripts at a laptop, before search moves onto the device itself.</p>
+<p><img alt="A professional working on a laptop at a table, using an audio search engine to find meeting transcripts." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/13f782f9-c63c-422f-93ad-054d4bf4ca27/audio-search-engine-meeting-transcript.jpg" /></p>
+<p>The scale of available audio buried the manual approach years ago. An <a href="https://arxiv.org/pdf/2106.09227">academic review of podcast search</a> reported that by January 2021 more than <strong>1.9 million podcast shows</strong> and over <strong>90 million episodes</strong> were available through public RSS servers, more than twice the number recorded in December 2019. The same review cited Edison Research figures showing the share of the U.S. population listening to podcasts rose from <strong>11% in 2006 to 55% in 2020</strong>, with weekly listeners averaging <strong>6 hours and 39 minutes</strong>. Nobody hand-tags 90 million episodes.</p>
+<p>History took a predictable path. Early retrieval leaned on titles and tags people typed by hand, and by the end of the 2000s speech-recognition accuracy had generally plateaued at about <strong>80%</strong>, which capped how reliably you could search inside interviews and long recordings, as <a href="https://www.pcworld.com/article/477914/speech_recognition_through_the_decades_how_we_ended_up_with_siri.html">PCWorld's account of speech recognition's history</a> describes. Google's <strong>November 2008</strong> launch of Voice Search as an iPhone application showed the other route: the phone captured speech and servers did the heavy recognition. Google reported that its English voice-recognition system incorporated approximately <strong>230 billion words</strong> from real user queries, which is what made names, places and casual phrasing work.</p>
+<p><a id="four-things-people-ask-an-audio-search-engine-for"></a></p>
+<h3>Four Things People Ask an Audio Search Engine For</h3>
+<p><strong>Query types and what each search returns</strong></p>
+<table>
+<thead>
+<tr>
+<th>Query type</th>
+<th>What the engine returns</th>
+<th>Example query</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Spoken words</td>
+<td>Timestamped segments where the words are said</td>
+<td>"quarterly sales forecast" in a recorded meeting</td>
+</tr>
+<tr>
+<td>Non-speech sound</td>
+<td>Moments that contain the sound</td>
+<td>"glass breaking" near a robot or doorway</td>
+</tr>
+<tr>
+<td>Natural-language scene</td>
+<td>Clips matching a described situation</td>
+<td>"person entering after closing"</td>
+</tr>
+<tr>
+<td>Example image or clip</td>
+<td>Moments visually or acoustically similar to the input</td>
+<td>a product still matched to clips where it appears</td>
+</tr>
+</tbody>
+</table>
+<p>Every result is a <strong>time interval plus context</strong> a person can verify by playing it back. Basic transcript lookup covers the first row and stops there. Newer systems also catch sound events and use video context to confirm what happened, which matters when the words alone are ambiguous.</p>
+<blockquote>
+<p><strong>Rule of thumb:</strong> if a result doesn't come with a timestamp and a way to hear the evidence, you're looking at a file search tool, not an audio search engine.</p>
+</blockquote>
+<p>Decide which query types your project needs before you compare products. A podcast archive lives almost entirely in the first row of that table. A CCTV integrator cares about sound and scene queries, because nobody can type what a camera saw. A robotics team needs the second row to keep working when the robot has no network.</p>
+<p><a id="physical-ai-robotics-and-media-compared-side-by-side"></a></p>
+<h2>Physical AI, Robotics and Media Compared Side by Side</h2>
+<p>Teams building Physical AI, robotics and media tools describe the same capability in three different vocabularies, which is why vendor comparisons get confusing. Strip the labels away and every one of them runs the same four layers.</p>
+<ul>
+<li><strong>Sensing devices</strong> capture sound and sight: a phone microphone, a robot's camera plus microphone array, a dashcam, a ceiling camera.</li>
+<li><strong>A memory layer</strong> keeps timestamped moments and enough surrounding context to search them later.</li>
+<li><strong>A query layer</strong> accepts text, an image or a spoken command.</li>
+<li><strong>A retrieval layer</strong> returns the matching moment and decides what happens next, whether that's raising an alert or trimming a clip for an editor.</li>
+</ul>
+<p>The diagram below shows how those layers line up across the three domains.</p>
+<p><img alt="A diagram comparing Physical AI, Robotics, and Media, illustrating their shared four-layer technology stack for processing sensory data." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/8b4daeb8-169a-4c5d-8e87-7adccf5b1dd0/audio-search-engine-physical-ai-robotics.jpg" /></p>
+<p><a id="what-changes-between-domains"></a></p>
+<h3>What Changes Between Domains</h3>
+<p><strong>Audio and video search needs by domain</strong></p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Main audio signals</th>
+<th>Main video context</th>
+<th>Typical query</th>
+<th>Latency need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physical AI and robotics</td>
+<td>Impacts, motor noise, alarms, spoken commands</td>
+<td>Robot camera frames and object motion</td>
+<td>"arm hit a metal shelf"</td>
+<td>Near real time</td>
+</tr>
+<tr>
+<td>Media and advertising</td>
+<td>Dialogue, music, voice-over</td>
+<td>Shots, scene cuts, product close-ups</td>
+<td>"product close-up while crowd laughs"</td>
+<td>Batch, minutes to hours</td>
+</tr>
+<tr>
+<td>Dashcam and GoPro</td>
+<td>Horns, sirens, tire noise, wind</td>
+<td>Road, weather, lighting, vehicles</td>
+<td>"night driving with a siren"</td>
+<td>Near real time for alerts, batch for review</td>
+</tr>
+<tr>
+<td>CCTV and surveillance</td>
+<td>Glass breaking, alarms, shouting</td>
+<td>Entrances, vehicles, people</td>
+<td>"vehicle stopping outside after closing"</td>
+<td>Near real time over long archives</td>
+</tr>
+<tr>
+<td>Smart glasses and mobile</td>
+<td>Speech and ambient sound</td>
+<td>First-person view</td>
+<td>"what was said at the counter"</td>
+<td>Immediate, on device</td>
+</tr>
+</tbody>
+</table>
+<p>Audio-only search answers what was heard. Video-only search answers what was seen. <strong>Multimodal search answers what happened, when, and in what context</strong>, and most real questions need that third answer. "Night driving with a siren" is a clear case: a camera alone won't tell you whether the siren was behind the car or in the clip's audio track at all.</p>
+<p>The automotive version of this problem has been measured. Researchers behind the <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10148019/">A3CarScene dataset</a> equipped a vehicle with synchronized audio and video sensors and collected approximately <strong>31 hours of data per device</strong> while driving about <strong>1,500 km</strong> on public roads in Italy during October and November 2022, across different road types, weather and both daytime and nighttime operation. That variety is the point. Real footage includes rain on the windshield, engine drone and passing trucks, none of which appears in a tidy demo clip.</p>
+<p>The trade-off that separates these domains is simple. A robot needs an answer in time to act, so the memory lives close to the sensor and queries run against recent minutes. A media team can wait minutes or hours, so batch processing is acceptable and cheaper per hour of footage. Surveillance sits in between: an archive query can be slow, but "glass breaking" at two in the morning has to arrive fast. Settle early how much raw audio and video is allowed to leave the device, because that single decision picks your architecture.</p>
+<p><a id="which-device-stacks-run-audio-search-and-where"></a></p>
+<h2>Which Device Stacks Run Audio Search and Where</h2>
+<p>The device decides more about your design than the model does. Look at the constraint first, then the feature list.</p>
+<p><strong>Device stacks and what each must handle</strong></p>
+<table>
+<thead>
+<tr>
+<th>Device</th>
+<th>Where search runs</th>
+<th>What gets indexed</th>
+<th>Main constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mobile phone</td>
+<td>On device, with cloud for large uploads</td>
+<td>Voice notes and camera clips</td>
+<td>Battery, storage and upload size</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>On device</td>
+<td>Speech and ambient sound from a first-person view</td>
+<td>Battery, heat and always-on capture</td>
+</tr>
+<tr>
+<td>DashCam</td>
+<td>In vehicle, with upload when connected</td>
+<td>Continuous road video and audio</td>
+<td>Loop storage and connectivity gaps</td>
+</tr>
+<tr>
+<td>GoPro</td>
+<td>Companion app or desktop</td>
+<td>Action clips with wind and impact audio</td>
+<td>Large files and wind noise</td>
+</tr>
+<tr>
+<td>CCTV</td>
+<td>Edge recorder or local server</td>
+<td>Long archives and motion-triggered clips</td>
+<td>Retention rules and bandwidth</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mobile phones</strong> are capped by battery, storage and upload size, and people already talk to them. In 2024, voice made up <strong>20% of mobile queries</strong>, according to <a href="https://learn.g2.com/70-voice-search-statistics-you-need-to-know-in-2024">G2's voice-search statistics compilation</a>. Capture belongs on the phone, while large uploads belong on a companion service that can chunk and resume, cancel cleanly, and report progress instead of hanging.</p>
+<p><strong>Smart glasses</strong> hit battery, heat and always-on capture limits first. A first-person camera with a microphone that never stops is a thermal problem and a social one, so keep capture in short buffers and index selectively.</p>
+<p><strong>DashCams</strong> face loop storage and connectivity gaps. The retrieval problem here is scale: the <a href="https://arxiv.org/html/2604.01044">CROWD dashcam dataset</a> contains <strong>51,753 manually curated continuous dashcam segments</strong> drawn from 42,032 videos, totaling <strong>20,275.56 hours</strong> and covering 7,103 named inhabited places across 238 countries and territories. Searching that for "motorcycle traffic in rain" is a different job from browsing file names, and it is exactly what a mobile or automotive team needs to be able to do.</p>
+<p><strong>GoPro and action cameras</strong> produce large files with wind noise and impact audio, so a companion app that trims clips before upload saves more time than any tuning. <strong>CCTV recorders</strong> keep weeks of archive, where retention rules and bandwidth decide whether search runs on the edge recorder or on a server.</p>
+<p>For the app itself, Kotlin covers Android, Swift covers iOS, Flutter handles both, and embedded Linux usually runs on the recorder. Our own Android SDK ships as <strong>com.vmodal.vmodal-sdk-android</strong> in the v-modal/vmodal_sdk_android repository, which is the shape to look for: a typed package you add to an existing app rather than a service you rebuild from scratch.</p>
+<p><a id="real-examples-from-ads-robotics-and-surveillance"></a></p>
+<h2>Real Examples from Ads, Robotics and Surveillance</h2>
+<p>Searchable audio earns its place when someone has a specific query and a deadline. The five cases below look like the everyday work of the people using the tools.</p>
+<p><img alt="An illustration showing five professionals using an AI-powered audio search engine to locate specific clips in videos." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/f3b13940-c7a9-4a11-83ca-610cff5dab23/audio-search-engine-video-search-technology.jpg" /></p>
+<p><strong>Advertisement video editing.</strong> An editor needs thirty seconds of a product on screen while a crowd reacts, and the catalog holds four hundred rough cuts. She searches "close-up of product with a crowd laughing" and gets a short list of timestamped clips instead of opening file after file. The benefit is measured in hours per campaign.</p>
+<p><strong>Vision for robotics.</strong> A warehouse robot logs a metallic impact during a night shift. An engineer searches "arm hit shelf near aisle 4" and recovers the moment together with the frames around it, so the fix targets the actual collision rather than the robot's general clumsiness.</p>
+<p><strong>Audio for robotics.</strong> A service robot in a care home flags a smoke alarm. The operator doesn't need the whole episode, just the second the alarm began and what was said in the room at that time. Sound carries events that never enter the camera's field of view.</p>
+<p><a id="dashcams-traffic-review-and-surveillance"></a></p>
+<h3>Dashcams, Traffic Review and Surveillance</h3>
+<p>The 2025 <a href="https://openaccess.thecvf.com/content/CVPR2025/papers/Xing_EchoTraffic_Enhancing_Traffic_Anomaly_Understanding_with_Audio-Visual_Insights_CVPR_2025_paper.pdf">EchoTraffic research release</a> makes this concrete for traffic and robotics. Its AV-TAU benchmark contains <strong>29,865 traffic-anomaly videos</strong>, 3.16 million frames, <strong>31.17 total hours</strong> of footage and 149,325 question-and-answer pairs, spanning five major anomaly categories divided into 20 subcategories. That structure lets a query like "near-collision with an audible horn" work, because the horn, the horn's timing and the vehicle trajectory all count as evidence. A fleet safety reviewer can reach the clip without scrolling through a night of driving.</p>
+<p>CCTV shows why that matters. A review of CCTV activity in Flintshire recorded <strong>1,258 incidents</strong> between January and November of the reporting period, yet operators directly identified only <strong>129</strong>, about one in ten, while roughly <strong>90%</strong> reached the control room through requests from other sources, as the <a href="https://www.deeside.com/flintshire-cctv-operators-spotted-one-in-10-incidents-review-finds/">Flintshire CCTV review coverage</a> reports. Cameras capture evidence that nobody notices in the moment. A query such as "vehicle stopping outside the building" lets an investigator reach the right footage later without depending on continuous human attention.</p>
+<p><a id="pain-points-that-make-manual-review-fail"></a></p>
+<h2>Pain Points That Make Manual Review Fail</h2>
+<p>Teams often judge an audio search tool by word accuracy and then get surprised in the field. These are the failures that show up first.</p>
+<ul>
+<li><strong>Manual scrubbing:</strong> hours spent finding a three-second event, with the cost landing on whoever has the least time that week.</li>
+<li><strong>Sync drift between sound and picture:</strong> audio and video get processed on separate timelines, so a hit points to a different second than the frame does.</li>
+<li><strong>Alert overload:</strong> staff watching many feeds miss incidents in real time, and the missed ones are usually the interesting ones.</li>
+<li><strong>Bandwidth and latency:</strong> uploading a full archive over a site connection is impractical, so processing has to move closer to the camera.</li>
+<li><strong>Battery, storage and heat:</strong> phones, glasses and cameras all throttle when indexing runs continuously.</li>
+<li><strong>Fragmented toolkits:</strong> Android, iOS and embedded Linux each arrive with their own SDK, which slows integration and splits your testing matrix.</li>
+<li><strong>Multilingual and code-switched speech:</strong> transcripts come back incomplete or wrong, and the query still needs a useful answer.</li>
+<li><strong>Privacy and consent:</strong> ambient audio search can slide into speaker identification and surveillance without anyone deciding that on purpose.</li>
+</ul>
+<blockquote>
+<p>A search that returns a timestamp and an honest confidence level beats one that returns a fluent sentence at the wrong second.</p>
+</blockquote>
+<p>The privacy point deserves more than a line. Research on <a href="https://arxiv.org/html/2605.08762v1">privacy-preserving audio search</a> names speaker identification, surveillance and incorrect inference from ambiguous sounds as explicit risks, and notes that a 2025 NeurIPS audio benchmark flags malicious use, unfair decisions, surveillance, privacy and security as societal concerns. That's why a vendor answering only "precision and recall" is giving you an incomplete picture. Ask about consent, retention periods, access controls, raw-audio handling and whether processing can happen locally. A system that returns event timestamps while keeping raw audio on the device is often more deployable in a workplace or a home than a marginally more accurate cloud service.</p>
+<p>Language is the other blind spot. A 2025/2026 study developing an <a href="https://link.springer.com/article/10.1007/s42452-025-08087-7">Amharic audio search engine</a> reported <strong>80% precision and 92% recall</strong>, while noting that conventional text systems fail to integrate spoken resources effectively. Test every query language your users speak on your own footage before adopting a system, and check what happens when a transcript is missing entirely.</p>
+<p><a id="test-a-timestamped-search-on-your-own-footage"></a></p>
+<h2>Test a Timestamped Search on Your Own Footage</h2>
+<p>No benchmark settles this for you. Run one controlled test on your own media before committing.</p>
+<ol>
+<li><strong>Pick your query types.</strong> Take the rows from the query table that match your project: spoken words, sound events, scene descriptions, or example clips. Write three real queries per type that you know the answers to.</li>
+<li><strong>Choose the device family and note its limits.</strong> Battery, storage and connectivity come first, and they will decide whether indexing runs on the device or on a companion service.</li>
+<li><strong>Run one real search.</strong> Add the SDK to your app, configure a project with an API key, upload a single clip and search for a moment you know is in there. We describe that whole path, from adding the SDK to that first result, as minutes of work, and API keys come through our contact page when you're ready.</li>
+<li><strong>Score timestamps, not just words.</strong> Check whether hits land within a few seconds of the true event, whether every known event was found, and how long the answer took. <a href="https://arxiv.org/html/2609.32396v1">FA-BENCH</a> reports that word-error rate alone doesn't determine timestamp accuracy and that clean-speech rankings can change under degradation, so judge the boundaries directly with tolerance-based scoring rather than trusting a single transcript figure.</li>
+<li><strong>Review privacy before you scale.</strong> Confirm consent for what's being recorded, the retention period, deletion of indexed segments and whether raw audio stays on the device. Getting this right after a pilot is far more expensive than deciding it now.</li>
+</ol>
+<p>Record the scores from that first run somewhere the team can see them, because those numbers decide whether the setup goes into production. A listing such as the <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal visual video search SDK entry on DevHunt</a> is a reasonable place to compare what's available before you commit to one stack.</p>
+<hr />
+<p>V-Modal AI builds a visual memory layer for Physical AI, a multimodal search layer that indexes audio and video on devices and hands back the moment you described with timestamps you can check. Our SDKs cover Android, Flutter and edge hardware, and the repositories are public so you can read the code before you write any. Visit <a href="https://github.com/v-modal">V-Modal AI</a> and start by searching one clip of your own.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
