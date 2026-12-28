@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Approximate Nearest Neighbor Searching Explained</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Approximate Nearest Neighbor Searching Explained</h1>
+    <p>Your smart glasses recorded eight hours of a warehouse walk. Somewhere in that footage a pallet jack beeps twice, a supervisor mentions a damaged seal, and a forklift clips the racking. Speech-to-text finds the sentence. Nothing finds the beep, and nothing finds the moment the fork tips touched steel. That's the frustration teams hit after they ship their first video search feature: results come back plausible and slightly wrong, and everyone blames the embedding model. Usually the model is fine. The problem sits in the index underneath it.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#approximate-nearest-neighbor-searching-at-a-glance">Approximate Nearest Neighbor Searching at a Glance</a></li>
+<li><a href="#what-the-index-families-actually-promise">What the Index Families Actually Promise</a></li>
+<li><a href="#how-approximate-nearest-neighbor-search-finds-similar-moments">How Approximate Nearest Neighbor Search Finds Similar Moments</a></li>
+<li><a href="#speed-recall-and-resource-trade-offs">Speed Recall and Resource Trade-Offs</a></li>
+<li><a href="#tail-recall-is-where-systems-fail-quietly">Tail Recall Is Where Systems Fail Quietly</a></li>
+<li><a href="#deadlines-and-build-windows">Deadlines and Build Windows</a></li>
+<li><a href="#mobile-and-edge-deployment-under-real-constraints">Mobile and Edge Deployment Under Real Constraints</a></li>
+<li><a href="#the-pain-points-you-will-meet">The Pain Points You Will Meet</a></li>
+<li><a href="#policies-that-keep-a-local-index-usable">Policies That Keep a Local Index Usable</a></li>
+<li><a href="#video-and-audio-search-across-physical-ai-industries">Video and Audio Search Across Physical AI Industries</a></li>
+<li><a href="#from-editing-bays-to-loading-bays">From Editing Bays to Loading Bays</a></li>
+<li><a href="#what-the-advertising-results-show">What the Advertising Results Show</a></li>
+<li><a href="#why-multimodal-search-beats-transcripts-alone">Why Multimodal Search Beats Transcripts Alone</a></li>
+<li><a href="#what-captions-miss">What Captions Miss</a></li>
+<li><a href="#cross-modal-queries-as-the-real-test">Cross-Modal Queries as the Real Test</a></li>
+<li><a href="#choose-and-pilot-the-right-ann-index">Choose and Pilot the Right ANN Index</a></li>
+</ul>
+<p><a id="approximate-nearest-neighbor-searching-at-a-glance"></a></p>
+<h2>Approximate Nearest Neighbor Searching at a Glance</h2>
+<p>Approximate nearest neighbor searching is the reason a search box over a million clips can answer in the time it takes a video player to buffer. The mechanics are borrowed from the index at the back of a service manual: instead of reading every page, you jump to the entries the index points at, then decide whether the entry you found is the one you wanted. <strong>The index returns a strong shortlist; it doesn't prove the shortlist is complete.</strong></p>
+<p>That gap defines the discipline. <strong>Recall@k</strong> counts how many true nearest neighbors show up among your top k results, and it describes the index, not your product. A returned vector can be the closest item in the entire collection and still point at the wrong second of footage, because it was nearest to the words you typed rather than to the event you meant.</p>
+<p><a id="what-the-index-families-actually-promise"></a></p>
+<h3>What the Index Families Actually Promise</h3>
+<p>Each family makes a different bargain, and that bargain shows up first in memory, build time, and update cost rather than in a demo.</p>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Strength</th>
+<th>Main trade-off</th>
+<th>Best fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exact linear scan</td>
+<td>Guaranteed exact results</td>
+<td>Becomes costly as vector count grows</td>
+<td>Small validation sets</td>
+</tr>
+<tr>
+<td>HNSW</td>
+<td>Strong latency-recall balance when RAM is available</td>
+<td>More memory and tuning</td>
+<td>Interactive robotics and smart glasses</td>
+</tr>
+<tr>
+<td>IVF</td>
+<td>Balances archive scale with targeted candidate search</td>
+<td>Quality depends on candidate coverage</td>
+<td>Large media and surveillance archives</td>
+</tr>
+<tr>
+<td>PQ</td>
+<td>Compact representations reduce storage and bandwidth</td>
+<td>Compression can hurt rare or similar-event recall</td>
+<td>Memory-constrained cloud and edge stores</td>
+</tr>
+<tr>
+<td>LSH</td>
+<td>Hash-based filtering can be simple to apply</td>
+<td>Recall depends on data distribution and tuning</td>
+<td>Baseline or specialized filtering</td>
+</tr>
+</tbody>
+</table>
+<p>No row wins on every axis. A hardware evaluation on a <strong>BlueField-3 DPU</strong> made the spread concrete: HNSW held about <strong>0.22 seconds</strong> of latency across the tested result-set sizes, while PQ and IVFPQ measured roughly <strong>2.3 and 3.5 seconds</strong> in that same configuration, as reported in the <a href="https://dl.acm.org/doi/abs/10.1145/3806645.3818794">ACM study of DPU-based vector search</a>. Same vectors, same chip, an order of magnitude apart.</p>
+<p>I would start an interactive system on HNSW when the index fits in RAM and query latency is what users feel. Move to <strong>IVF</strong> when archive scale demands targeted candidate search across years of footage. Reach for <strong>PQ</strong> when storage or bandwidth dominates, which is the ordinary condition on a dashcam or a pair of glasses. <strong>LSH</strong> stays useful as a baseline and for specialized filtering, while <strong>exact scan</strong> remains the quality reference on small validation sets where brute force is cheap.</p>
+<p>Whichever you pick, the shortlist has to be judged against your own multimodal queries, your latency target, your memory budget, and your update rate. There's no universal winner to copy off a leaderboard.</p>
+<p><a id="how-approximate-nearest-neighbor-search-finds-similar-moments"></a></p>
+<h2>How Approximate Nearest Neighbor Search Finds Similar Moments</h2>
+<p>A result that comes back as a timestamp has passed through five stages before you ever see it. Keeping those stages separate in your head makes every later trade-off easier to reason about.</p>
+<ol>
+<li><strong>Representation.</strong> Camera frames, audio windows, text, images, robot joint states, and environmental readings each become <strong>embeddings</strong>: vectors in a shared space where small distance means similar meaning. Multimodal audio indexing matters here, because the sound of a grinding motor can sit in the same space as the caption "motor noise."</li>
+<li><strong>Organization.</strong> Those vectors get arranged for approximate similarity retrieval, so a query doesn't have to touch every stored item in turn.</li>
+<li><strong>Query.</strong> A typed phrase, an uploaded image, a voice clip, or a live sensor state is turned into a vector in that same space. Text-to-video, image-to-video, voice-to-audio, and environmental-state-to-video are all the same motion with a different input.</li>
+<li><strong>Shortlist and rerank.</strong> The system retrieves a candidate shortlist and, where the deployment calls for it, reranks that shortlist with higher-precision embeddings before anything is returned.</li>
+<li><strong>Localization.</strong> Each surviving candidate is mapped back to a video timestamp, an audio timestamp, a clip boundary, or a wider episode in a robot's history.</li>
+</ol>
+<p>The diagram below shows where the different inputs merge into one search path and where they come back out as moments.</p>
+<p><img alt="A diagram illustrating how approximate nearest neighbor search finds similar moments across different input data types." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/c52d8b2b-98b3-4874-87b6-2abd6cd9e1c1/approximate-nearest-neighbor-searching-vector-search.jpg" /></p>
+<p>Think of a librarian who first walks to the right shelf and then checks only the promising spines. The shelf is chosen approximately, the spines are read carefully. Reranking is that second half of the trip, and it's the step that keeps a compressed index usable without giving up accuracy on semantically similar events, such as two visually similar actions or two acoustically overlapping alarms.</p>
+<blockquote>
+<p><strong>Practical rule:</strong> If your feature answers questions about <em>when</em>, not just <em>what</em>, the output of the search layer has to be a localized segment with its visual and audio context. A numerically similar vector isn't an acceptable answer.</p>
+</blockquote>
+<p>A robotics query like "when did the gripper first contact the package" should return the event with the frames that bracket it and the audio around it. An editing query should return a clip an editor can drop straight onto a timeline. That difference in what counts as a correct answer is what separates a timestamped memory layer from a generic similarity search box.</p>
+<p><a id="speed-recall-and-resource-trade-offs"></a></p>
+<h2>Speed Recall and Resource Trade-Offs</h2>
+<p>A benchmark line that claims eight milliseconds tells you nothing until you know the percentile, the query mix, and the hardware. Judge an index on a set of measurements taken together, because optimizing any single one of them can damage the others.</p>
+<ul>
+<li><strong>Retrieval quality:</strong> Recall@k, plus per-intent recall and temporal localization accuracy for timestamped results.</li>
+<li><strong>Latency distribution:</strong> p50, p95, and p99, measured on your hardware rather than a vendor's.</li>
+<li><strong>Throughput:</strong> how many concurrent queries the same box sustains before the tail blows up.</li>
+<li><strong>Memory per vector:</strong> the number that decides whether the index fits on a phone or a gateway.</li>
+<li><strong>Index-build time:</strong> the window during which a device is busy instead of capturing.</li>
+<li><strong>Update cost:</strong> what one new clip or one deleted clip does to latency and recall.</li>
+<li><strong>Bandwidth and battery:</strong> the constraints that make a cloud round trip unacceptable in the field.</li>
+</ul>
+<p><a id="tail-recall-is-where-systems-fail-quietly"></a></p>
+<h3>Tail Recall Is Where Systems Fail Quietly</h3>
+<p>Average recall can hide dangerous failures. High-dimensional distributions are skewed, and an index can post a strong mean while failing badly on a smaller class of queries, as <a href="https://arxiv.org/html/2507.00379">recent work on ANN evaluation argues</a>. For video, audio, robotics, and surveillance that smaller class is usually the reason the system exists: the alarm, the object interaction, the safety violation. Report worst-decile or p95 query quality, and test cross-modal queries separately from same-modality ones so a weak path doesn't hide behind a strong one.</p>
+<p><a id="deadlines-and-build-windows"></a></p>
+<h3>Deadlines and Build Windows</h3>
+<p>Deadline-bound retrieval is already being measured on embodied workloads. The MARS system reported p99 retrieval times on an NVIDIA A100 PCIe GPU against the deadlines each query type was set, and every type met its target in the <a href="https://www.fratepietro.com/papers/MARS/main.pdf">MARS technical report</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Query type</th>
+<th>p99 retrieval time</th>
+<th>Stated deadline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Audio-video</td>
+<td>0.87 ms</td>
+<td>1 ms</td>
+</tr>
+<tr>
+<td>Robot</td>
+<td>0.76 ms</td>
+<td>1 ms</td>
+</tr>
+<tr>
+<td>AR/VR</td>
+<td>1.56 ms</td>
+<td>5 ms</td>
+</tr>
+<tr>
+<td>Voice</td>
+<td>0.88 ms</td>
+<td>20 ms</td>
+</tr>
+</tbody>
+</table>
+<p>Treat those as hardware-specific evidence that the deadline pattern is achievable, not as targets you can copy onto a wearable. Build time deserves the same attention, since a billion-scale GPU study constructed a high-accuracy k-nearest-neighbor graph over <strong>95 million images in 35 minutes</strong> on four Maxwell Titan X GPUs, as described in the <a href="https://arxiv.org/html/1702.08734">GPU k-selection paper</a>. A system is ready when it finds the correct moment consistently. Benchmark averages looking good is not the bar.</p>
+<p><a id="mobile-and-edge-deployment-under-real-constraints"></a></p>
+<h2>Mobile and Edge Deployment Under Real Constraints</h2>
+<p>The numbers above assume a stable power budget and an index that stops changing. Devices offer neither. An Android app written in Kotlin, a Flutter build shared across platforms, smart glasses, a DashCam, a GoPro, a robot controller, and a CCTV gateway all keep ingesting new frames, short clips, audio logs, and sensor events while the user expects search to work right now.</p>
+<p>The infographic below lays out the two sides of that balance: what edge and mobile stacks gain by searching close to the data, and what they pay for it.</p>
+<p><img alt="An infographic illustrating mobile and edge deployment, highlighting technical benefits, various edge devices, and real-world performance constraints." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/b6df19d6-f9b8-4067-b084-483b475f1d79/approximate-nearest-neighbor-searching-edge-deployment.jpg" /></p>
+<p><a id="the-pain-points-you-will-meet"></a></p>
+<h3>The Pain Points You Will Meet</h3>
+<ol>
+<li><strong>Stale results.</strong> New footage or audio has arrived, but the cloud index hasn't caught up, so search answers with yesterday's reality.</li>
+<li><strong>Broken uploads.</strong> Intermittent connectivity turns a bulk sync into a queue of partial files and retries.</li>
+<li><strong>Rebuilds that block the device.</strong> On Arduino VENTUNO Q hardware, an HNSW build for one million vectors took <strong>2 hours and 58 minutes</strong> of continuous graph construction, while the tested alternative reported zero seconds of post-upload build latency and <strong>14.84 ms</strong> median query latency including reranking, per the <a href="https://ipv6.net/news/building-agentic-memory-at-the-edge-with-moorcheh-on-arduino-ventuno-q-scale-multimodal-search-engine-to-millions-of-records/">edge memory benchmark report</a>. No camera or wearable can spare that window during capture or charging.</li>
+<li><strong>Unbounded growth.</strong> The index keeps absorbing clips until storage fills or latency creeps up, and nobody scheduled the cleanup.</li>
+<li><strong>Battery drain.</strong> Continuous indexing competes with the radio, the display, and the thermal envelope of a phone in someone's pocket.</li>
+<li><strong>Layout over algorithm.</strong> Storage architecture and update strategy shape results as much as the index family does. Recent work on dynamic disk-based vector search reports up to <strong>94.0% recall at 6.2 ms</strong> query latency in billion-scale experiments, detailed in <a href="https://arxiv.org/html/2505.17152v2">the disk-based ANN study</a>.</li>
+</ol>
+<p><a id="policies-that-keep-a-local-index-usable"></a></p>
+<h3>Policies That Keep a Local Index Usable</h3>
+<p>Replace "we'll manage it later" with explicit rules. Set a <strong>rolling retention window</strong> so a dashcam keeps fourteen days and nothing more. Use <strong>event-triggered indexing</strong> so a motion or audio trigger decides what gets embedded, instead of sampling every frame at full rate. Schedule <strong>merge, deletion, and compaction</strong> at charging time or overnight rather than mid-capture. Apply <strong>compression and tiering</strong> so recent, frequently searched footage stays precise while archival footage sits compact. Define the <strong>local-to-cloud handoff</strong> with a clear precedence rule, then design <strong>graceful degradation</strong> for the moment connectivity disappears.</p>
+<p>For immediate context, a smaller and fresher local index usually beats a larger stale cloud index. A search layer that can't answer offline isn't a memory layer; it's a remote API with a queue.</p>
+<p><a id="video-and-audio-search-across-physical-ai-industries"></a></p>
+<h2>Video and Audio Search Across Physical AI Industries</h2>
+<p>The same retrieval layer serves an editing bay and a loading bay. What changes is the query a person asks and what a correct answer looks like when it comes back.</p>
+<p><a id="from-editing-bays-to-loading-bays"></a></p>
+<h3>From Editing Bays to Loading Bays</h3>
+<table>
+<thead>
+<tr>
+<th>Industry scenario</th>
+<th>Example query</th>
+<th>Return format</th>
+<th>Practical value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Advertisement video editing</td>
+<td>'Show product close-ups with the music drop'</td>
+<td>Timestamped video clips</td>
+<td>Faster scene selection and archive discovery</td>
+</tr>
+<tr>
+<td>Robot vision</td>
+<td>'Find when the package enters the gripper'</td>
+<td>Visual segment with robot context</td>
+<td>Faster interaction and failure review</td>
+</tr>
+<tr>
+<td>Robot audio</td>
+<td>'Locate the grinding sound before shutdown'</td>
+<td>Audio-timestamped segment</td>
+<td>Faster diagnosis of mechanical events</td>
+</tr>
+<tr>
+<td>DashCam and GoPro</td>
+<td>'Find a red brake light and a road sign'</td>
+<td>Relevant recorded clip</td>
+<td>Less manual scrubbing</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>'What happened just before that alert?'</td>
+<td>Surrounding visual and audio context</td>
+<td>Immediate recall of prior experience</td>
+</tr>
+<tr>
+<td>CCTV and video surveillance</td>
+<td>'Find the person near the loading bay at 02:10'</td>
+<td>Relevant footage segment</td>
+<td>Narrows hours of review</td>
+</tr>
+</tbody>
+</table>
+<p>The stacks differ more than the queries do. A <strong>robotics</strong> team cares about episode scope and temporal decay, because an event from four minutes ago matters more than the same event from last Tuesday. A <strong>media production</strong> team cares about editability, so a clip boundary that cuts mid-gesture is useless even if the frame similarity is perfect. <strong>DashCam</strong> and <strong>GoPro</strong> deployments care about surviving a power cut and a hot car interior. <strong>Surveillance</strong> teams care about retention policy and about not missing the one person who walked past the loading bay.</p>
+<p>Recall stakes differ across rows. In ad editing, a miss costs a few minutes of manual scrubbing. In CCTV triage and robot audio, a miss is the entire point of the system gone: the rare event is the retrieval target, so an index tuned for average-case similarity drops the exact anomaly someone is searching for. Smart glasses add another constraint, since the query almost always arrives after the fact and offline, meaning the index on the device is the only memory there is.</p>
+<p><a id="what-the-advertising-results-show"></a></p>
+<h3>What the Advertising Results Show</h3>
+<p>In one production system, multimodal summaries of video ads were added to candidate retrieval and relevance ranking. In the SUMMA study, a multimodal large language model summarized video advertisements for Douyin search-advertising systems, and online experiments reported a statistically significant <strong>1.5% increase in advertising revenue</strong> while human evaluation found a <strong>5% reduction in relevance bad cases</strong>, according to the <a href="https://dl.acm.org/doi/abs/10.1145/3746252.3761393">ACM paper on multimodal advertising video summarization</a>. Read those as results in one production system, not a guaranteed uplift for your catalogue.</p>
+<p>The lesson travels further than advertising. When relevance depends on what is visible in a frame or audible on the track, any single-modality index is scoring on partial evidence. That is why advertisement editing, robot vision, robot audio, dashcam review, and CCTV triage converge on the same primitive: one multimodal video and audio search layer returning timestamped segments, accepting a text phrase or an input image, with no manual tags and no scrubbing. Because the index must absorb new clips continuously on phones, glasses, and robots, teams evaluating that layer often start from SDKs small enough to drop into the app they already ship, and the listing for the <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal visual video search SDK</a> is a practical first entry on the shortlist.</p>
+<p><a id="why-multimodal-search-beats-transcripts-alone"></a></p>
+<h2>Why Multimodal Search Beats Transcripts Alone</h2>
+<p>Transcripts feel like the complete record of a recording. They aren't, and the missing part is usually the part that matters. Automatic speech recognition captures speech well and captures a license plate never, along with warning signs, object interactions, and any on-screen message. Run visual and audio analysis as separate pipelines and you add a second problem: the two streams drift out of sync, so the frame you return doesn't match the words you matched.</p>
+<p><a id="what-captions-miss"></a></p>
+<h3>What Captions Miss</h3>
+<p>The gap is measurable. In a benchmark of <strong>2,195</strong> multimodal video-retrieval queries, dense text captions reached <strong>75.9% Recall@5</strong>, but producing those captions demanded costly offline processing and still failed to capture critical visual information in <strong>34% of clips containing scene text</strong> that automatic speech recognition did not capture, as reported in <a href="https://arxiv.org/html/2507.13374v1">the multimodal video retrieval benchmark</a>.</p>
+<p><img alt="An infographic comparing the limitations of transcripts alone versus the comprehensive capabilities of multimodal search technology." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/df661bfe-4d53-4f62-962b-6b0084de07bb/approximate-nearest-neighbor-searching-multimodal-search.jpg" /></p>
+<p><a id="cross-modal-queries-as-the-real-test"></a></p>
+<h3>Cross-Modal Queries as the Real Test</h3>
+<p>The queries that break single-modality systems are the ones people ask. Someone describes an event by its sound and expects to find it visually. Someone searches dashcam footage for a road sign that was never spoken aloud. A robot operator asks for the frames around an unusual noise, which is an audio trigger resolved through video frames. Frame-level visual understanding and audio timestamps are what let those requests connect without anyone hand-tagging thousands of clips.</p>
+<blockquote>
+<p>The practical test isn't whether your transcript looks complete. It's whether a cross-modal query surfaces the right moment, including evidence that routine captions walked straight past.</p>
+</blockquote>
+<p><a id="choose-and-pilot-the-right-ann-index"></a></p>
+<h2>Choose and Pilot the Right ANN Index</h2>
+<p>A benchmark can compare recall and speed, but it cannot tell you whether an index will find the right moment on your data, on your hardware, with the latency and update behavior you can live with. Use a small pilot to test that combination before you commit.</p>
+<ol>
+<li><strong>Write the queries.</strong> Collect phrases users type or speak and define each correct answer as a timestamp range or segment.</li>
+<li><strong>Build a four-part evaluation set.</strong> Include routine, rare-event, same-modality, and cross-modal queries so a weak path cannot hide inside an average.</li>
+<li><strong>Compare the index families against your constraints.</strong> Weigh RAM, archive scale, storage, and bandwidth alongside recall, and keep an exact scan as the quality reference.</li>
+<li><strong>Test both paths.</strong> Run local and cloud deployments, offline and online operation, quiet periods, and continuous updates.</li>
+<li><strong>Measure on representative hardware.</strong> Track Recall@k, tail latency, memory per vector, build time, update behavior, and temporal accuracy on returned segments together.</li>
+<li><strong>Ship only when unusual events pass.</strong> If rare queries still miss, you have a demo rather than a retrieval layer.</li>
+</ol>
+<p>For a pilot that needs natural-language video search over actual frames with text or image queries and no manual tags or timeline scrubbing, V-Modal AI's Visual Memory Layer for Physical AI belongs in the comparison set. Its small, typed SDKs are designed for Android, Flutter, and edge builds, and its visual memory gives physical AI devices a way to query video, audio, and sensor history.</p>
+<p>If you're piloting multimodal retrieval this quarter, start with the SDKs and example code in the <strong>V-Modal AI - Visual VideoSearch Stack</strong> GitHub organization.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
