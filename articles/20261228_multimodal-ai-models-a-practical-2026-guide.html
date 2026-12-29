@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Multimodal AI Models: A Practical 2026 Guide</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Multimodal AI Models: A Practical 2026 Guide</h1>
+    <p>You have a dashcam file that runs most of an afternoon, a night of CCTV footage, and a memory that something important happened somewhere in the middle. So you open the file, drag the scrubber, watch at eight times speed, and give up. The evidence was there the whole time. What you didn't have was a way to ask for it.</p>
+<p>That gap is where <strong>multimodal AI models</strong> earn their keep, and it's also where the marketing usually runs ahead of the engineering. A system that can describe one tidy clip is not the same as a memory layer you can trust across months of noisy recordings from a moving robot, a phone in someone's pocket, or a camera bolted above a loading dock.</p>
+<p>The difference comes down to three things you can test: whether the signals get aligned in time, whether the whole thing runs inside a battery and bandwidth budget, and whether it tells you plainly when it has no reliable answer.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#what-multimodal-ai-models-actually-do">What Multimodal AI Models Actually Do</a></li>
+<li><a href="#two-queries-that-show-the-difference">Two Queries That Show the Difference</a></li>
+<li><a href="#why-multiple-files-dont-count-as-fusion">Why Multiple Files Don't Count as Fusion</a></li>
+<li><a href="#how-models-learn-a-shared-representation">How Models Learn a Shared Representation</a></li>
+<li><a href="#how-video-audio-and-sensor-streams-work-together">How Video Audio and Sensor Streams Work Together</a></li>
+<li><a href="#physical-ai-stack-for-continuous-multimodal-memory">Physical AI Stack for Continuous Multimodal Memory</a></li>
+<li><a href="#the-four-layers-that-make-up-the-stack">The Four Layers That Make Up the Stack</a></li>
+<li><a href="#industry-applications-across-devices-and-content">Industry Applications Across Devices and Content</a></li>
+<li><a href="#deployment-challenges-and-practical-fixes">Deployment Challenges and Practical Fixes</a></li>
+<li><a href="#choose-and-test-a-multimodal-deployment">Choose and Test a Multimodal Deployment</a></li>
+</ul>
+<p><a id="what-multimodal-ai-models-actually-do"></a></p>
+<h2>What Multimodal AI Models Actually Do</h2>
+<blockquote>
+<p><strong>Multimodal AI models</strong> are systems that learn from, and reason across, more than one kind of input, instead of treating text, pictures, sound and sensor readings as unrelated data.</p>
+</blockquote>
+<p>Stand next to a technician diagnosing a machine and you can see the idea in human form. She watches the housing for vibration, listens for a rattle, and reads the service sheet in her hand, then forms one view of what's wrong. A multimodal model works the same way numerically: it takes the streams you feed it and builds one account of what happened, rather than several separate accounts glued together at the end.</p>
+<table>
+<thead>
+<tr>
+<th>Modality</th>
+<th>What it contributes</th>
+<th>Example task</th>
+<th>Typical limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Text</td>
+<td>Instructions, descriptions and context</td>
+<td>Find a scene by a spoken description</td>
+<td>Ambiguous language can produce weak matches</td>
+</tr>
+<tr>
+<td>Images</td>
+<td>Objects, text, damage and visual details</td>
+<td>Match a product photo to a video clip</td>
+<td>One frame may miss the event</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Action, motion, scene changes and visual context</td>
+<td>Locate an impact or product demonstration</td>
+<td>Long recordings require temporal context</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Speech plus alarms, impacts and machine sounds</td>
+<td>Connect a crash sound to video</td>
+<td>Noise and reverberation can obscure evidence</td>
+</tr>
+<tr>
+<td>Sensor data</td>
+<td>Motion, depth, touch, location and machine state</td>
+<td>Find contact or motion events</td>
+<td>Alignment and sensor noise can distort events</td>
+</tr>
+</tbody>
+</table>
+<p><a id="two-queries-that-show-the-difference"></a></p>
+<h3>Two Queries That Show the Difference</h3>
+<p>An e-commerce team handling a return can send a photo of a cracked housing together with the customer's sentence, "cracked near the seam", as one query, and expect the system to connect the visible crack near the seam to the words. Neither half is much use alone: the photo doesn't say what the customer cares about, and the sentence doesn't show how serious the damage is.</p>
+<p>A dashcam clip makes the same point along the time axis. The question that matters isn't whether a frame contains a crash, it's where in the recording the sound of an impact lines up with the frames around it. Answering that means the microphone and the camera have to be treated as evidence about a single event.</p>
+<p><a id="why-multiple-files-dont-count-as-fusion"></a></p>
+<h3>Why Multiple Files Don't Count as Fusion</h3>
+<p>Handing a model three files is not multimodal reasoning. If one pipeline captions the video, another transcribes the audio, and the two text outputs get concatenated into a search index, you have a keyword index with extra columns. The test is whether a signal from one modality can constrain what the model concludes from another.</p>
+<p>Keep the contribution column and the limitation column of that table close when someone makes a claim about a product, because every honest multimodal system has something sitting in the last column.</p>
+<p><a id="how-models-learn-a-shared-representation"></a></p>
+<h2>How Models Learn a Shared Representation</h2>
+<p>A request like "find when the alarm sounded while the door was open" only works if a flashing warning light and a beep land in the same place. That place is the <strong>shared representation</strong>: a common coordinate system where an image, a caption, a sound and a sensor reading can sit close together when they mean similar things.</p>
+<p>Each encoder maps its own kind of input into that space, and training pulls pairs that belong together closer while pushing mismatched pairs apart. A fusion stage then learns which signals refer to the same concept, so that a rising tone and a red lamp can be recognised as two views of one event rather than two unrelated records.</p>
+<p>CLIP, introduced by Radford and colleagues in 2021, is the clearest window into the mechanism. Rather than learning vision from human-assigned category labels, it trained an image encoder and a text encoder jointly on <strong>400 million image-text pairs</strong> gathered from publicly available internet sources, rewarding matching pairs with high cosine similarity and pushing mismatched pairs apart. That design enabled zero-shot transfer, and the model was evaluated across <strong>more than 30 computer-vision datasets</strong>, covering things as different as optical character recognition, geolocation and video action recognition (<a href="https://proceedings.mlr.press/v139/radford21a/radford21a.pdf">the CLIP paper</a>).</p>
+<p>The diagram below shows how those separate encoders converge on one coordinate system.</p>
+<p><img alt="A diagram illustrating how multimodal AI models map diverse data types into a single shared representation space." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/0b1883c7-3243-4f58-a021-ea10c7a6d290/multimodal-ai-models-shared-representation.jpg" /></p>
+<p>An embedding space is a starting point, not a finished system. A model can match the word "alarm" to a waveform and "flashing light" to a frame and still attach them to two different moments in the recording. Temporal alignment, audio-video fusion and reasoning are what decide whether the event is understood correctly or merely described correctly.</p>
+<blockquote>
+<p><strong>Rule of thumb:</strong> embeddings tell you that two things are related. They don't tell you the two things happened at the same second.</p>
+</blockquote>
+<p>GPT-4 marked the next step in 2023. <a href="https://arxiv.org/pdf/2303.08774v2">OpenAI's GPT-4 technical report</a> describes a model that accepts interleaved text and image inputs and returns text, with zero-shot results of <strong>77.2% on VQAv2</strong>, <strong>78.5% on ChartQA</strong>, <strong>88.4% ANLS on DocVQA</strong> and <strong>87.3% on the TVQA video-question benchmark</strong>. One model, questions asked in ordinary language, across documents, charts, diagrams and video narratives. The report's own spread is the honest part: its LSMDC fill-in-the-blank video score sat at 45.7%, far below the document result, which shows that temporal and narrative video comprehension is a different problem from reading a page.</p>
+<p><a id="how-video-audio-and-sensor-streams-work-together"></a></p>
+<h2>How Video Audio and Sensor Streams Work Together</h2>
+<p>A crash sound isn't much use if the system can't say which frame it belongs to. That is the whole problem in one line: the value of physical-world evidence comes from where it sits in time, not just from what it contains.</p>
+<p>The pipeline below is the high-level shape of any system that turns raw streams into usable answers, and it holds whether the hardware is a robot arm, a pair of smart glasses or a camera above a warehouse door.</p>
+<p><img alt="A diagram illustrating how video, audio, and sensor data streams are ingested, processed, and fused using multimodal AI." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/9bcc1788-e87c-4ff8-b158-8cabb68c8a93/multimodal-ai-models-data-fusion.jpg" /></p>
+<ol>
+<li><strong>Ingest and timestamp every stream.</strong> Audio, video and sensor readings each arrive with a clock reference attached, so a later query can ask about a moment rather than a file.</li>
+<li><strong>Encode text, frames, audio and sensor readings.</strong> Each signal is converted into features that preserve its own structure and meaning instead of being flattened into metadata.</li>
+<li><strong>Align signals that refer to the same event.</strong> Matching across streams is what separates a real event from coincidence.</li>
+<li><strong>Fuse the aligned evidence.</strong> Related signals are combined into one representation of the interval, with the supporting moments retained.</li>
+<li><strong>Answer with supporting moments.</strong> A query returns the relevant time ranges, not just a sentence about the content.</li>
+</ol>
+<p>Multimodal video carries objects, motion, scene changes and actions. Multimodal audio is often mistaken for transcription, and that confusion is expensive: speech-to-text gives you words, while the most valuable part of audio in physical settings is nonverbal. An alarm, an impact, a motor that changes pitch, a spill hitting the floor. Those cues rarely appear in any transcript, and they're frequently the fastest route to an incident.</p>
+<p>That is why synchronized evaluation matters more than static image accuracy. <a href="https://proceedings.iclr.cc/paper_files/paper/2026/file/55dc32df563a35bf406717fb52c118d5-Paper-Conference.pdf">The WorldSense benchmark</a> is built from <strong>1,662 synchronized audio-visual videos</strong> across 8 domains and 67 fine-grained categories, with an average clip length of <strong>141.1 seconds</strong> and <strong>3,173 multiple-choice questions</strong> spanning three cognitive levels. Its construction exposes a failure mode that still catches deployed systems: a model can name the object it sees and recognise the phrase it hears, and still fail to tie both signals to the same instant.</p>
+<blockquote>
+<p><strong>Operational metric:</strong> on long recordings, score retrieval precision at the correct time segment. A flawless description returned from the wrong minute is a failed result.</p>
+</blockquote>
+<p><a id="physical-ai-stack-for-continuous-multimodal-memory"></a></p>
+<h2>Physical AI Stack for Continuous Multimodal Memory</h2>
+<p>Ask three engineers how they would find one specific event in a day of recordings and you get three different answers, and only one of them holds up at scale. A vision-only robot describes the visual state of a scene. A manually tagged media library finds items someone already labelled. A <strong>Physical AI stack</strong> connects vision, sound, touch and timing so the event itself becomes searchable.</p>
+<p><a id="the-four-layers-that-make-up-the-stack"></a></p>
+<h3>The Four Layers That Make Up the Stack</h3>
+<ul>
+<li><strong>Capture and synchronization:</strong> every stream lands with a shared clock reference, so an audio transient can be compared with a frame and a motion reading instead of floating free.</li>
+<li><strong>Edge memory:</strong> compact representations stay on the device, which is what makes offline recall possible when the network isn't there.</li>
+<li><strong>Querying by language or image:</strong> the question arrives the way a person would ask it, "find the spill and its sound", rather than as a filter on file names and timestamps.</li>
+<li><strong>Action and incident review:</strong> the output is a set of moments to inspect, check or act on, not a paragraph of confident summary.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Strong at</th>
+<th>Breaks when</th>
+<th>Example query</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vision-only robotics</td>
+<td>Describes the visual state of the scene</td>
+<td>Objects are occluded or visually similar</td>
+<td>Locate a spill from camera frames alone</td>
+</tr>
+<tr>
+<td>Manual media tagging</td>
+<td>Finds items matching fixed metadata or labels</td>
+<td>Events were never tagged or described</td>
+<td>Find a known product shot in a library</td>
+</tr>
+<tr>
+<td>Multimodal Physical AI stack</td>
+<td>Connects vision, touch, sound and timestamps</td>
+<td>Streams are misaligned or sensor noise is high</td>
+<td>Find the moment a machine contacted an object and made an abnormal sound</td>
+</tr>
+</tbody>
+</table>
+<p>Sensor fusion is the part vision alone can't cover. The 2025 <a href="https://ui.adsabs.harvard.edu/link_gateway/2025arXiv250104693J/arxiv:2501.04693">"Beyond Sight" robotics study</a> evaluated heterogeneous sensing for manipulation by jointly using vision, touch and sound through language grounding, and its real-world experiments reported success-rate improvements of <strong>more than 20% over the evaluated baseline methods</strong>, including zero-shot tasks that required reasoning across modalities. Contact and sound answer questions that a camera cannot when an object is hidden behind the gripper or looks identical to its neighbour.</p>
+<blockquote>
+<p><strong>Practical rule:</strong> if a signal is cheap to capture and hard to fake, capture it. Contact and sound often tell you more about what a machine just did than a fourth camera angle.</p>
+</blockquote>
+<p>Audio has become operationally useful for robotics rather than just a speech interface. <a href="https://arxiv.org/pdf/2507.02864">A 2025 sim-to-real study</a> generated realistic audio conditioned on simulated video and used those audiovisual trajectories to train robot policies with no real-robot training data at all, then demonstrated zero-shot transfer to real pouring tasks involving unseen containers, liquids and geometries. The information doing the work is the part vision tends to miss: liquid flow, impact and friction. The constraint is equally real, since simulated acoustics don't match a real room, microphones pick up reverberation and background noise, and continuous audio recording raises privacy and storage questions.</p>
+<p><a id="industry-applications-across-devices-and-content"></a></p>
+<h2>Industry Applications Across Devices and Content</h2>
+<p>A fleet reviewer needs to find a suspected collision in hours of dashcam footage. “Find the impact” is a useful starting query, but the result needs context: what the vehicle was doing, what the camera captured, and whether the sound belongs to that moment.</p>
+<p><a href="https://dl.acm.org/doi/10.1016/j.eswa.2024.123828">A 2024 dashcam collision-detection study</a> combined audio spectrograms and audio features with RGB video, optical flow and frame differences in a neural network. Those inputs capture different evidence: appearance, movement, changes between frames and sound. Together, they help identify candidate collision events, although a loud noise alone does not establish that a crash occurred.</p>
+<p>The useful output is a moment to inspect.</p>
+<p>Across industries, multimodal search works like an index into recorded experience. A description, image or sound points to a relevant interval, while the surrounding footage lets a person review what happened. The application determines which signals matter.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Example use</th>
+<th>Multimodal benefit</th>
+<th>Watch-out</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Advertisement video editing</td>
+<td>Find a readable product close-up near a music peak</td>
+<td>Connects visual detail, description and sound</td>
+<td>Copyright and brand-safety review</td>
+</tr>
+<tr>
+<td>Robotics vision</td>
+<td>Retrieve the moment a robot contacts an occluded object</td>
+<td>Connects visible state with action context</td>
+<td>Similar objects and changing viewpoints</td>
+</tr>
+<tr>
+<td>Robotics audio</td>
+<td>Locate a spill, collision or abnormal motor sound</td>
+<td>Places nonverbal sound alongside the corresponding action</td>
+<td>Reverberation and background noise</td>
+</tr>
+<tr>
+<td>Mobile video apps</td>
+<td>Jump from a description or image to a precise scene</td>
+<td>Makes long catalogs searchable by meaning</td>
+<td>Upload size and variable networks</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>Ask what was seen or said during a task</td>
+<td>Connects captured sights and speech to a reviewable moment</td>
+<td>Consent, privacy and continuous capture</td>
+</tr>
+<tr>
+<td>Dashcam</td>
+<td>Find suspected collisions, horn events and harsh impacts</td>
+<td>Brings impact frames and sounds into one review</td>
+<td>Road noise, bumps and driver privacy</td>
+</tr>
+<tr>
+<td>GoPro</td>
+<td>Locate a trick, impact or conversation in an action clip</td>
+<td>Connects movement, visuals and audio</td>
+<td>Obstructed cameras and large files</td>
+</tr>
+<tr>
+<td>CCTV</td>
+<td>Find an entry into an area near an alarm event</td>
+<td>Places visual indicators and acoustic events together for review</td>
+<td>Camera placement and retention rules</td>
+</tr>
+<tr>
+<td>Video surveillance</td>
+<td>Review an incident across several camera views</td>
+<td>Helps follow events over time and across views</td>
+<td>False positives and access permissions</td>
+</tr>
+</tbody>
+</table>
+<p>Some questions require a sequence rather than a single match. <a href="https://arxiv.org/html/2408.01682v1">A 2024 driver-coaching system</a> built a multimodal instruction-tuning dataset from road-facing and driver-facing RGB dashcam footage and included audio in its input design. Distraction, unsafe following and lane deviation unfold over time. Similarly, a surveillance reviewer may need the entry, the alarm and the subsequent interaction, with enough surrounding footage to judge their relationship.</p>
+<p>For phones, smart glasses and physical AI devices, this becomes queryable visual memory. The practical distinction is between finding a relevant frame and returning the recorded interval that makes it understandable. Device placement, available compute and the size of continuous recordings shape how that experience can be delivered.</p>
+<p>V-Modal AI analyzes actual video frames and context, supporting text-to-video, image-to-video and video-to-video search through one API. Its visual search SDKs serve apps and devices, including mobile, smart glasses and Physical AI. Teams can start at the <a href="https://v-modal.com/developers">V-Modal AI developer hub</a>; the <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal visual video search SDK listing</a> provides another product reference.</p>
+<p>The common goal is concrete: return the relevant scene and enough context for the viewer to understand it.</p>
+<p><a id="deployment-challenges-and-practical-fixes"></a></p>
+<h2>Deployment Challenges and Practical Fixes</h2>
+<p>Adding a modality doesn't automatically make a system more trustworthy. <a href="https://papers.neurips.cc/paper_files/paper/2025/hash/9b0b18a77421d45d26c3df5612caefe7-Abstract-Datasets_and_Benchmarks_Track.html">The EGOILLUSION benchmark study</a> identifies unimodal-prior overreliance and spurious inter-modality correlations as major causes of errors across language, vision and audio, and reports that across <strong>1,400 egocentric videos and 8,000 annotated questions</strong>, ten multimodal models reached only <strong>59% accuracy</strong>. The distinction that trips systems up is subtle but ordinary: "the alarm sounded while the door opened" versus two unrelated events seconds apart.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>False event links</td>
+<td>Misaligned clocks across streams</td>
+<td>Preserve timestamps for every modality</td>
+</tr>
+<tr>
+<td>Audio events missed</td>
+<td>Background noise and reverberation</td>
+<td>Selective higher-fidelity reprocessing of salient intervals</td>
+</tr>
+<tr>
+<td>Hallucinated conclusions</td>
+<td>Overreliance on one modality or spurious correlations</td>
+<td>Evidence windows and no reliable match responses</td>
+</tr>
+<tr>
+<td>Lost earlier context</td>
+<td>Long recordings and limited memory</td>
+<td>Compress and retire older history on a defined policy</td>
+</tr>
+<tr>
+<td>Battery, storage and thermal strain</td>
+<td>Continuous capture on edge devices</td>
+<td>Adapt processing fidelity to context</td>
+</tr>
+<tr>
+<td>Privacy and retention exposure</td>
+<td>Driver-facing or CCTV footage</td>
+<td>Access permissions and retention rules</td>
+</tr>
+</tbody>
+</table>
+<p>Edge processing is where these trade-offs bite hardest. <a href="https://dl.acm.org/doi/pdf/10.1145/3816440.3818581?download=true">The COSMOS research framework</a> reports that its modality-aware design-space-exploration heuristic finds solutions within <strong>6.6% of exhaustive-search quality</strong> while cutting search runtime by up to <strong>5.31 times</strong>. The practical translation is adaptive fidelity: low-value video segments get fewer visual tokens or a lower sampling rate, while an acoustically salient interval gets higher resolution and a longer window of context.</p>
+<blockquote>
+<p>A system that answers every query confidently isn't more capable than one that sometimes reports no reliable match. It is just harder to audit.</p>
+</blockquote>
+<p>Long-horizon memory is the harder problem behind the demos. <a href="https://www.itu.int/en/ITU-T/Workshops-and-Seminars/2026/1016/Documents/Yu%20Wang%20-%20Setting%20the%20Stage.pdf">The 2026 Embodied AI Development Report</a> notes that reliable manipulation and mobility remain difficult, that general policies still struggle with long-horizon reasoning and cross-robot deployment, and that robot-scale intelligence may require tens of millions of useful interaction hours. Its data figures show open-source interaction data growing from roughly <strong>0.064 million hours in 2025 to 0.16 million hours in 2026</strong>, with simulated and real-world data described as complementary rather than interchangeable. Larger models alone won't close that gap; the quality, temporal structure and retrievability of real-world experience will.</p>
+<p><a id="choose-and-test-a-multimodal-deployment"></a></p>
+<h2>Choose and Test a Multimodal Deployment</h2>
+<p>A demo can prove that a model recognizes an event. A deployment pilot must prove that it can retrieve the right moment, at the right timestamp, from the device and streams you use.</p>
+<p>Six decisions determine whether a pilot survives a month on real hardware:</p>
+<ol>
+<li><strong>Define the query and the evidence.</strong> Write down the moment, time range and modalities a correct answer must contain before you compare models.</li>
+<li><strong>Choose the device and the streams.</strong> A phone, smart glasses and a fixed camera have different clocks, microphones and failure modes, so the stream list follows from the device.</li>
+<li><strong>Set the budgets.</strong> Include latency, offline operation, privacy and cost per indexed hour in the requirements.</li>
+<li><strong>Decide where processing happens.</strong> Cloud gives headroom, edge gives availability and privacy, and continuous-memory systems often split the work.</li>
+<li><strong>Test on long real recordings.</strong> Include conflicting signals, noise, obstruction and gaps, and check whether the system abstains when it should.</li>
+<li><strong>Measure the right things.</strong> Track timestamp precision, recall over time, offline availability and cost per indexed hour instead of one headline accuracy number.</li>
+</ol>
+<p>A useful test query is “Show the moment the robot stopped before the impact.” A correct answer identifies a precise segment and the video or audio evidence behind it.</p>
+<p>Public benchmarks narrow the candidate list, but they work like a standardized driving test: useful for comparison, not a substitute for the road test. The <a href="https://openaccess.thecvf.com/content/CVPR2024/html/Li_SEED-Bench_Benchmarking_Multimodal_Large_Language_Models_CVPR_2024_paper.html">SEED-Bench benchmark</a> contains about <strong>19,000 multiple-choice questions across 12 dimensions</strong>. <a href="https://aclanthology.org/2024.genbench-1.12/">OmniDialog</a> holds <strong>more than 4,000 multimodal dialogues averaging 10 turns</strong>, while <a href="https://mmmu-benchmark.github.io/">MMMU</a> reports GPT-4V at <strong>76.1% in its Easy category</strong> in its 2024 evaluation. None can show whether fused video, audio and sensor streams will return the right timestamp on your edge device. Test your own recordings with your own lighting, noise and ambiguous events.</p>
+<p>V-Modal AI builds a visual memory layer for Physical AI: multimodal video and audio search for robots, phones, smart glasses and cameras, so a query returns the moment instead of a folder of files. Its visual search ships as small, typed SDKs that drop into the apps and devices developers already build. Use the developer hub and prototype against one of your own recordings. Multimodal AI models are worth adopting when they return usable, verifiable moments, not impressive summaries nobody can check.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
