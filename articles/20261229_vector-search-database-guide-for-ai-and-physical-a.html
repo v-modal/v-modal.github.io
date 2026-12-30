@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Vector Search Database Guide for AI and Physical AI</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Vector Search Database Guide for AI and Physical AI</h1>
+    <p>You have footage, and someone has just asked a question that should take ten seconds to answer: find the moment the alarm sounded, just before the arm stopped. You open a player and start dragging the timeline. The moment isn't in the first file, the sound sits on a separate track, and the camera that matters is pointing at the wrong angle.</p>
+<p>Search tools built for text documents don't help much here. They assume a tidy corpus, a stable connection and a query typed once. Physical devices produce something harder: continuous video, audio, sensor readings and device state, arriving on hardware with limited memory, sometimes with no network at all.</p>
+<p>A <strong>vector search database</strong> built for this world behaves more like memory than like a lookup form. It keeps recording when the connection drops, returns the exact seconds that matter instead of whole files, and hands its findings to a person who decides what they mean.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#what-a-vector-search-database-actually-does">What a Vector Search Database Actually Does</a></li>
+<li><a href="#how-embeddings-become-physical-ai-memory">How Embeddings Become Physical AI Memory</a></li>
+<li><a href="#the-four-stages-in-plain-language">The Four Stages in Plain Language</a></li>
+<li><a href="#a-memory-layer-rather-than-a-media-archive">A Memory Layer Rather Than a Media Archive</a></li>
+<li><a href="#the-physical-ai-case">The Physical AI Case</a></li>
+<li><a href="#physical-ai-robotics-and-media-stacks-compared">Physical AI, Robotics and Media Stacks Compared</a></li>
+<li><a href="#searchable-video-workloads-from-advertising-to-field-devices">Searchable Video Workloads from Advertising to Field Devices</a></li>
+<li><a href="#advertisement-video-editing">Advertisement Video Editing</a></li>
+<li><a href="#vision-and-audio-for-robotics">Vision and Audio for Robotics</a></li>
+<li><a href="#cctv-and-video-surveillance">CCTV and Video Surveillance</a></li>
+<li><a href="#pain-points-and-limits-of-vector-search-memory">Pain Points and Limits of Vector Search Memory</a></li>
+<li><a href="#three-limits-worth-testing-before-launch">Three Limits Worth Testing Before Launch</a></li>
+<li><a href="#questions-to-ask-of-your-own-system">Questions to Ask of Your Own System</a></li>
+<li><a href="#choose-the-right-search-layer-for-your-product">Choose the Right Search Layer for Your Product</a></li>
+</ul>
+<p><a id="what-a-vector-search-database-actually-does"></a></p>
+<h2>What a Vector Search Database Actually Does</h2>
+<p><strong>A vector search database stores numerical embeddings, compact representations of meaning, alongside references to the images, video, audio, text and sensor events those numbers came from.</strong> Instead of matching characters in a file name or a caption, it matches what the content is about. You describe what you're looking for in words, or hand over an image, and it returns the moments that fit.</p>
+<p>The clearest analogy is a library. A relational database is the card catalogue: give it a title or an author and it returns exactly that book. A vector search database is the reference librarian who has read the shelves: ask for passages about an idea you can't quite name, and she pulls three books whose titles never contain your words. That difference sets the verdict. Use a <strong>vector search database</strong> for meaning-based discovery across unstructured media, keep a traditional database for transactions and precise records, and run both when a product needs a system of record underneath meaning-based search.</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Vector search database</th>
+<th>Traditional relational database</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Data handled</td>
+<td>Embeddings plus timestamps, media references and metadata</td>
+<td>Structured records and conventional fields</td>
+</tr>
+<tr>
+<td>Best query</td>
+<td>Meaning, similarity and visual or audio matches</td>
+<td>Exact values and structured filters</td>
+</tr>
+<tr>
+<td>Typical result</td>
+<td>Ranked clips, moments or sensor events</td>
+<td>Matching rows or records</td>
+</tr>
+<tr>
+<td>Main strength</td>
+<td>Semantic discovery across unstructured video, audio, images and text</td>
+<td>Transactions, reporting and precise rules</td>
+</tr>
+<tr>
+<td>Limitation</td>
+<td>Similarity is not proof or causality</td>
+<td>Weak at semantic similarity across media</td>
+</tr>
+</tbody>
+</table>
+<p>A surveillance analyst types "person in a gray coat near camera four". The vector layer returns the footage moments that match the description. The relational layer still holds camera identifiers, timestamps and case records, and it decides which analyst is allowed to see the result. Without the record layer you can't audit the finding; without the vector layer you're scrubbing by hand.</p>
+<blockquote>
+<p><strong>Practical rule:</strong> A similarity score tells you where to look next. It never tells you what happened, why it happened, or that nothing happened.</p>
+</blockquote>
+<p><a id="how-embeddings-become-physical-ai-memory"></a></p>
+<h2>How Embeddings Become Physical AI Memory</h2>
+<p>Memory only becomes useful when four things happen in the right order, and each one has to survive a reboot, a dropped connection or a full disk. The path from raw capture to a ranked answer looks like this.</p>
+<p><img alt="A four-step infographic illustrating how different media data types are converted into searchable AI memory embeddings." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/d5dd8849-c3f4-4f0a-9849-52e85ced0667/vector-search-database-ai-memory.jpg" /></p>
+<p><a id="the-four-stages-in-plain-language"></a></p>
+<h3>The Four Stages in Plain Language</h3>
+<ol>
+<li><strong>Capture becomes representation.</strong> Video frames, audio, images and text are converted into embeddings, so different media can be compared in one place.</li>
+<li><strong>Representation gains context.</strong> Each vector is stored with its media reference, its timestamp, and queryable context such as camera location, device ID and audio-event label.</li>
+<li><strong>A query arrives in the same form.</strong> Whether someone types a phrase, uploads a still, or points at a clip, the request is converted into the same kind of representation.</li>
+<li><strong>Matches come back ranked.</strong> The database returns likely matches and resolves them to the original clips or sensor events, so the answer is a moment, not a file.</li>
+</ol>
+<p>Trace one alarm through those stages. A robot records a camera feed and an alarm sound together. An operator asks, in ordinary words, for the alarm that came before the arm stopped. Stage four returns the audio moment and the linked video segment, not the whole shift of footage. Nobody had to tag the clip, name the camera, or know which hour to search.</p>
+<p><a id="a-memory-layer-rather-than-a-media-archive"></a></p>
+<h3>A Memory Layer Rather Than a Media Archive</h3>
+<p>Retrieval locates likely matches; timestamps, device identifiers and event labels supply the context needed to interpret them. The original media stays the evidence, and the database stays the index over it. That distinction matters in practice, because an index can be rebuilt, compacted or trimmed, while a deleted original clip is gone.</p>
+<p>The same design explains why one layer can answer a question that spans modalities. An alarm is sound. The restricted zone is visual. The cause is usually both at once, plus the state of the machine in between. Isolated image processing or isolated speech processing each hold half the answer.</p>
+<p><a id="the-physical-ai-case"></a></p>
+<h3>The Physical AI Case</h3>
+<p>Physical AI systems need both visual perception and language or audio understanding, and the split shows up in market data. <a href="https://www.amecoresearch.com/market-report/physical-ai-market-277157">Ameco Research's 2025 Physical AI market analysis</a> estimated that <strong>computer vision represented 42.4% of the Physical AI market</strong> while <strong>speech and natural-language processing represented 21.9%</strong>, and reported <strong>more than 28 million voice-enabled robotic machines worldwide</strong>. Cameras interpret objects, people and spatial conditions; audio and language carry commands, alarms and human interaction.</p>
+<p>Robotics gives the clearest illustration. Locating the moment a machine alarm sounded while a robot arm entered a restricted area is a single operational question, but it needs a visual event and an auditory event joined by time. That analysis also notes that real-time control requires inference on the robot itself, which makes edge processing relevant for mobile robots, smart glasses, autonomous devices and anything else running with limited connectivity. Memory that depends on a round trip to a server fails exactly when the machine needs it most.</p>
+<p><a id="physical-ai-robotics-and-media-stacks-compared"></a></p>
+<h2>Physical AI, Robotics and Media Stacks Compared</h2>
+<p>The category is growing fast enough that many teams will meet it through a specific device rather than a database purchase. The global vector database market was estimated at <strong>USD 2.0 billion in 2024</strong> and forecast to reach <strong>USD 6.0 billion by 2030</strong>, a 20.0% compound annual growth rate, according to <a href="https://www.giiresearch.com/report/go1777657-vector-databases.html">a Global Industry Analysts market report summarized by Research and Markets</a>. What differs between stacks is what they record, what they ask, and where the answer has to live.</p>
+<table>
+<thead>
+<tr>
+<th>Stack</th>
+<th>Devices</th>
+<th>Main signals</th>
+<th>Search need</th>
+<th>Processing location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physical AI</td>
+<td>Robots and autonomous devices</td>
+<td>Vision, audio and language commands</td>
+<td>Visual events linked to spoken instructions and sounds</td>
+<td>Inference on the robot for real-time control</td>
+</tr>
+<tr>
+<td>Robotics</td>
+<td>Mobile and arm robots</td>
+<td>Camera feeds, alarms and sensor events</td>
+<td>Recall of event sequences during operation</td>
+<td>Local memory during connectivity loss</td>
+</tr>
+<tr>
+<td>Mobile apps</td>
+<td>Android with Kotlin, iOS with Swift, Flutter</td>
+<td>Phone camera, microphone and user queries</td>
+<td>Find moments in personal capture</td>
+<td>On device for capture, cloud for archives</td>
+</tr>
+<tr>
+<td>Smart glasses</td>
+<td>Wearable cameras</td>
+<td>First-person video</td>
+<td>Last-seen object recall</td>
+<td>On-device recall</td>
+</tr>
+<tr>
+<td>DashCam</td>
+<td>Vehicle recorders</td>
+<td>Road video and driving events</td>
+<td>Incident clips across recorded drives</td>
+<td>On device while driving, phone or desktop for review</td>
+</tr>
+<tr>
+<td>GoPro</td>
+<td>Action cameras</td>
+<td>Action footage</td>
+<td>Matching shots for mobile editing</td>
+<td>On camera, then phone or desktop for editing</td>
+</tr>
+<tr>
+<td>CCTV</td>
+<td>Fixed multi-camera systems</td>
+<td>Long multi-camera footage</td>
+<td>Ranked segments for analyst review</td>
+<td>Human verification required</td>
+</tr>
+<tr>
+<td>Media content</td>
+<td>Ad editing workstations</td>
+<td>Video, spoken claims and music</td>
+<td>Reusable moments for variants</td>
+<td>Editorial and rights review</td>
+</tr>
+</tbody>
+</table>
+<p>The first group is <strong>edge-first</strong>: robots, smart glasses, dashcams and action cameras. These stacks record continuously and can't count on a network, so history has to stay searchable on the device through a tunnel, a lift or a dead zone.</p>
+<p>The second group is <strong>review-oriented</strong>: media libraries and multi-camera surveillance archives. Capture is already finished by the time anyone searches. What matters is narrowing hours to a shortlist a person can check, which is why the human step sits inside the workflow rather than after it.</p>
+<blockquote>
+<p>A dashcam and a warehouse robot can share the same search layer. What they can't share is a retention policy.</p>
+</blockquote>
+<p>Mobile teams reach these problems through familiar tooling: Android with Kotlin, iOS with Swift, Flutter for cross-platform companion apps, and embedded Linux on robots and cameras. Physical AI and robotics share a sensor stack but differ in consequence, because robotics memory supports a decision made in the next second while media memory supports a decision made next week. One vector search database can serve both, provided metadata, retention and review rules are set per industry.</p>
+<p><a id="searchable-video-workloads-from-advertising-to-field-devices"></a></p>
+<h2>Searchable Video Workloads from Advertising to Field Devices</h2>
+<p>Video teams have already crossed into AI-assisted production. A <a href="https://www.visla.us/blog/listicles/video-marketing-trends-for-2026/">2026 video marketing trends report from Visla</a> citing Wyzowl's State of Video Marketing survey said <strong>63% of video marketers had used AI to create or edit videos</strong>, up from 51% in the prior survey. The same report cited an Interactive Advertising Bureau projection that <strong>U.S. digital video advertising spending would exceed $80 billion in 2026</strong>, with 11% annual growth across social video, connected TV and online video.</p>
+<p>Scale like that turns editing into a search problem. Editors need reusable moments, spoken claims and audio segments buried inside libraries they didn't build and can't hold in memory. Queries arrive the way people talk: a phrase, a frame grab, sometimes another clip. The person asking rarely knows which file, which hour or which device holds the answer.</p>
+<p>What comes back matters as much as whether something comes back. A matching file is close to useless when the answer sits at 14:22 of a forty-minute recording. Across every workload below, the useful unit is a <strong>time-localized clip or event</strong>: the seconds where something happened, with the audio that belongs to it.</p>
+<table>
+<thead>
+<tr>
+<th>Use case</th>
+<th>Example query</th>
+<th>Searchable memory returned</th>
+<th>Practical value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Advertisement video editing</td>
+<td>Product on screen while the narrator says durable</td>
+<td>Product clip, spoken claim and music segment</td>
+<td>Faster variants while preserving editorial and rights review</td>
+</tr>
+<tr>
+<td>Vision for Robotics</td>
+<td>Person entered the restricted zone</td>
+<td>Time-localized camera event with sensor context</td>
+<td>Recall what the robot observed</td>
+</tr>
+<tr>
+<td>Audio for Robotics</td>
+<td>Find the alarm before the emergency stop</td>
+<td>Sound moment linked to video and audio history</td>
+<td>Diagnose the event sequence</td>
+</tr>
+<tr>
+<td>DashCam</td>
+<td>Red car stopped near a cyclist</td>
+<td>Relevant clips across recorded drives</td>
+<td>Faster incident review</td>
+</tr>
+<tr>
+<td>GoPro</td>
+<td>Scene where the surfer fell</td>
+<td>Matching shots from action footage</td>
+<td>Rapid selection for mobile editing</td>
+</tr>
+<tr>
+<td>Smart Glasses</td>
+<td>Where did I leave the part?</td>
+<td>Last-seen visual moment</td>
+<td>On-device visual recall</td>
+</tr>
+<tr>
+<td>CCTV and Video Surveillance</td>
+<td>Person in a gray coat near camera four</td>
+<td>Ranked footage segments for analyst review</td>
+<td>Narrow hours of footage with human verification</td>
+</tr>
+</tbody>
+</table>
+<p><a id="advertisement-video-editing"></a></p>
+<h3>Advertisement Video Editing</h3>
+<p>An editor hunting a claim types something close to <em>product on screen while the narrator says durable</em>. Three linked pieces return: the product clip, the spoken claim, and a music segment that can carry a new cut. From there the editor assembles variants for different markets and placements without rescanning the library. Editorial review, brand consistency and rights management stay with people, because a clip can match the query perfectly and still be off-message or uncleared.</p>
+<p><a id="vision-and-audio-for-robotics"></a></p>
+<h3>Vision and Audio for Robotics</h3>
+<p>Robotics splits search into two shapes, and confusing them costs time. A vision query such as <em>person entered the restricted zone</em> returns a time-localized camera event with the sensor context around it. An audio query such as <em>find the alarm before the emergency stop</em> returns a sound moment linked to video and audio history, which is how an engineer reconstructs a sequence after an unexpected stop. Neither one is a keyword lookup, and neither is complete on its own.</p>
+<p>Field devices show the same pattern at smaller scale:</p>
+<ul>
+<li><strong>DashCam:</strong> A driver asks for the clip where a red car stopped near a cyclist, and the search narrows across recorded drives instead of one file at a time.</li>
+<li><strong>GoPro:</strong> A creator looks for the scene where the surfer fell and gets the matching shots, ready to drop into a mobile edit.</li>
+<li><strong>Smart Glasses:</strong> A technician asks where the part was last seen and gets the last-seen visual moment, without uploading a day of first-person video first.</li>
+</ul>
+<p><a id="cctv-and-video-surveillance"></a></p>
+<h3>CCTV and Video Surveillance</h3>
+<p>A query for a gray coat near camera four returns ranked footage segments across a multi-camera archive. That replaces hours of scrubbing with a shortlist, and it changes nothing about who decides what happened. Analysts verify every candidate against the case record. Teams scoping this kind of integration can see the query modes and device coverage in the <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal visual video search SDK listing</a> before committing engineering time.</p>
+<p>Every workload above ends with a person. An editor verifies message fit, brand consistency and rights. An investigator verifies that the clip is the event and not a lookalike. A robot operator confirms that the alarm and the stopped arm belong to the same incident before touching anything.</p>
+<p><a id="pain-points-and-limits-of-vector-search-memory"></a></p>
+<h2>Pain Points and Limits of Vector Search Memory</h2>
+<p>A vector search database fails in ways that rarely appear in a demo. The demo searches tidy text chunks on a laptop. Production is a device that records continuously, loses signal, and runs out of memory halfway through an upload.</p>
+<ul>
+<li><strong>Manual scrubbing of long recordings:</strong> Reviewers drag timelines for hours because the query language they have is a scrollbar.</li>
+<li><strong>Fragmented audio and video analysis:</strong> Sound and picture pass through separate pipelines, so the alarm and the arm end up in different places.</li>
+<li><strong>Disconnected history across devices:</strong> A phone, a camera and an edge box each keep a slice, and no one can ask a question across all three.</li>
+<li><strong>Bandwidth and latency limits:</strong> Uploading everything to reach an answer is the slowest possible design.</li>
+<li><strong>Offline synchronization:</strong> A device that loses network mid-ingest needs a way to resume without corrupting what it already has.</li>
+<li><strong>Constrained RAM and storage:</strong> Memory budgets on embedded hardware are decided long before the feature is designed.</li>
+<li><strong>False matches and hard questions:</strong> Similarity handles <em>find something like this</em> well. It struggles with time, causality, absence and uncertainty.</li>
+</ul>
+<p>The review load behind those bullets is measurable. <a href="https://www.policeainews.com/technologies/ai-video-analytics">Police AI News reporting on AI video analytics</a> states that <strong>23 major cases</strong> involving Metropolitan Police use of video analytics, including homicide investigations, covered <strong>more than 16,000 hours of CCTV footage</strong>; the claimed reduction was equivalent to <strong>454 officer days</strong>, and evaluation time fell by about two-thirds compared with manual analysis. The system surfaced potential matches for human analysts rather than making investigative decisions.</p>
+<blockquote>
+<p>A high similarity score is a hypothesis. It doesn't establish that one event caused another, and it can't tell you that nothing happened.</p>
+</blockquote>
+<p><a id="three-limits-worth-testing-before-launch"></a></p>
+<h3>Three Limits Worth Testing Before Launch</h3>
+<p><strong>Hardware headroom.</strong> On an edge board, one million uncompressed float32 vectors can consume about <strong>6.14 GB</strong>, while a graph-based index may require roughly <strong>7.4 GB of RAM and 13.2 GiB of disk</strong>, and continuous index construction can lock the device for hours, as <a href="https://blog.arduino.cc/2026/11/18/building-agentic-memory-at-the-edge-with-moorcheh-on-arduino-ventuno-q-scale-multimodal-search-engine-to-millions-of-records/">Arduino's writeup on building agentic memory at the edge</a> describes. An architecture that ignores this ships a device that overheats its own memory.</p>
+<p><strong>Filtered queries.</strong> Most real questions carry a time range, a camera or a device filter, and filters don't behave linearly. In the <a href="https://dl.acm.org/doi/pdf/10.1145/3802125">VecBench evaluation</a>, a 1-million-vector workload under low filter-vector correlation increased latency from <strong>7.2 ms to 40.3 ms</strong>, and under middle correlation recall degraded from <strong>0.99 to 0.62</strong> as scale increased. Dense, correlated footage is the case to test, not the clean one.</p>
+<p><strong>Complex requests.</strong> The <a href="https://ar5iv.labs.arxiv.org/html/2611.12364">TRIAD benchmark</a> evaluated 20 configurations of 17 systems and found that <strong>no system performed best across all six subsets</strong>, with performance declining as hierarchical distance increased and negative-only queries generally underperforming positive-only queries. Multi-signal events are harder still: the <a href="https://arxiv.org/html/2603.22872v1">ForeSea benchmark</a> pairs long multi-camera surveillance recordings with multimodal questions, and its reported system improved accuracy by <strong>3.5%</strong> and temporal intersection-over-union by <strong>11.0%</strong> over earlier VideoRAG systems.</p>
+<p><a id="questions-to-ask-of-your-own-system"></a></p>
+<h3>Questions to Ask of Your Own System</h3>
+<ol>
+<li><strong>Were the correct moments returned</strong>, or merely plausible ones?</li>
+<li><strong>Did audio and video stay aligned</strong> when both were retrieved for the same event?</li>
+<li><strong>What happened during network loss</strong>, and was the history still searchable afterwards?</li>
+<li><strong>Can an operator inspect and audit the evidence</strong>, including why a clip was returned?</li>
+<li><strong>Do time, camera and device filters still return the right moments when the footage is dense?</strong></li>
+</ol>
+<p><a id="choose-the-right-search-layer-for-your-product"></a></p>
+<h2>Choose the Right Search Layer for Your Product</h2>
+<p>Choosing a search layer is mostly a decision about trade-offs you can measure. <a href="https://arxiv.org/html/2608.12812">An analysis of vector index trade-offs</a> recommends benchmarking at the target embedding dimension, corpus size, update rate and device memory limit rather than on raw queries per second, and measuring Recall@K alongside p95 and p99 latency, index-build time, RAM, storage and cold-start behavior. A configuration that answers quickly but misses relevant audio-visual events is operationally worse than a slower one that finds them.</p>
+<p>A five-step checklist keeps that decision grounded:</p>
+<ol>
+<li><strong>List the media and sensor streams</strong> that need to be searchable, and name the device each one lives on.</li>
+<li><strong>Write the queries your users ask</strong>, in their words, including visual descriptions and audio events, not just keywords.</li>
+<li><strong>Decide where history belongs</strong>: on the device, at the edge hub, or in the cloud, per stream and per retention window.</li>
+<li><strong>Test retrieval on representative long recordings</strong>, with overlapping audio-visual events, filters applied, and the network switched off halfway through.</li>
+<li><strong>Keep structured records, privacy controls and human review</strong> wherever a wrong answer carries real consequences.</li>
+</ol>
+<p>For mobile, smart glasses, robotics and surveillance teams, the evaluation step is concrete. V-Modal AI's <strong>Visual Memory Layer</strong> covers multimodal video and audio search, continuous memory, and retrieval through natural language, images or another video, across mobile, edge, smart glasses and Physical AI devices. Repositories and example code live in our developer hub at v-modal.com/developers, and API keys are requested through the contact page on v-modal.com. Our public repositories show the SDK surface and sample queries before you commit to an integration.</p>
+<p><img alt="Screenshot from https://github.com/v-modal" src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/screenshots/a44bb0c3-74df-4bbe-8611-759f6d92a7be/vector-search-database-v-modal-ai.jpg" /></p>
+<p>The decision rule is narrow and useful: adopt a vector search database when users need meaning-based discovery across media, and leave it out when the product only needs exact record lookup. A device that answers questions about what it saw and heard earns its memory layer. A form that looks up an order number does not.</p>
+<hr />
+<p>V-Modal AI builds a Visual Memory Layer for Physical AI, covering multimodal video and audio search, continuous memory, and retrieval through natural language, an image or another video on mobile, edge, smart glasses and robotics hardware. If your device records what it sees and hears and someone will ask what happened, the repositories and example code are open for inspection. Start at <a href="https://github.com/v-modal">V-Modal AI</a>, then tell us what your hardware captures and what your users need to find.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
