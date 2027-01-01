@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Video Indexing Software: A 2026 Buyer's Guide</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Video Indexing Software: A 2026 Buyer's Guide</h1>
+    <p>The export is sitting on your drive: fourteen hours from a loading bay camera, or a single shift of dashcam footage, and someone has just asked whether anyone walked up to the pallets before the alarm went off. You know the moment exists. Finding it means dragging a playhead through hours of nothing, because the file names carry nothing but dates and channel numbers.</p>
+<p>That gap is what video indexing software is supposed to close, and it's where most purchase conversations go wrong. Feature lists sound similar from one vendor to the next. The question that separates products is harder to answer: when the moment you want is buried in a long recording, how close does the system get you to it, and how do you prove that before you sign?</p>
+<p>This guide judges tools on the precision of the retrieved moment, then applies that standard across mobile apps, smart glasses and dashcams, surveillance, media editing and Physical AI. A product that tells you which file to open hasn't solved your problem yet.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#how-video-indexing-turns-footage-into-searchable-moments">How Video Indexing Turns Footage Into Searchable Moments</a></li>
+<li><a href="#why-the-scale-forces-moment-level-retrieval">Why the scale forces moment-level retrieval</a></li>
+<li><a href="#features-that-make-multimodal-search-useful">Features That Make Multimodal Search Useful</a></li>
+<li><a href="#sight-sound-and-the-timestamp-that-binds-them">Sight, sound and the timestamp that binds them</a></li>
+<li><a href="#a-checklist-for-judging-query-modes">A checklist for judging query modes</a></li>
+<li><a href="#where-long-footage-defeats-basic-indexing">Where Long Footage Defeats Basic Indexing</a></li>
+<li><a href="#what-the-benchmarks-reveal">What the benchmarks reveal</a></li>
+<li><a href="#video-indexing-software-by-use-case">Video Indexing Software by Use Case</a></li>
+<li><a href="#mobile-apps-and-companion-galleries">Mobile apps and companion galleries</a></li>
+<li><a href="#smart-glasses-gopro-footage-and-continuous-wearables">Smart glasses, GoPro footage and continuous wearables</a></li>
+<li><a href="#dashcams-and-in-vehicle-capture">Dashcams and in-vehicle capture</a></li>
+<li><a href="#cctv-and-video-surveillance">CCTV and video surveillance</a></li>
+<li><a href="#robotics-and-physical-ai">Robotics and Physical AI</a></li>
+<li><a href="#advertisement-video-editing">Advertisement video editing</a></li>
+<li><a href="#spatial-audio-raises-the-bar">Spatial audio raises the bar</a></li>
+<li><a href="#evaluate-mobile-and-edge-video-indexing-software">Evaluate Mobile and Edge Video Indexing Software</a></li>
+<li><a href="#test-on-the-hardware-youll-actually-ship">Test on the hardware you'll actually ship</a></li>
+<li><a href="#choose-and-test-your-video-indexing-stack">Choose and Test Your Video Indexing Stack</a></li>
+</ul>
+<p><a id="how-video-indexing-turns-footage-into-searchable-moments"></a></p>
+<h2>How Video Indexing Turns Footage Into Searchable Moments</h2>
+<p>Think about what a good librarian can do that a card catalogue can't. The catalogue gives you the title, the shelf and the year. A librarian can find the passage where a character crosses a bridge in the rain, tell you which page it's on, and hand you the right book.</p>
+<p>Video indexing software is that second kind of librarian, applied to footage. Recordings arrive from a phone gallery, a smart glasses stream, a dashcam card, a GoPro file or an NVR export, and the system divides each one into units small enough to be useful. Each unit carries visual, audio and textual context, with the timestamp kept attached, so a query can return a specific stretch of time instead of a whole recording.</p>
+<p>The diagram below shows the five stages to probe in a demo. Pay closest attention to the last two, because that's where the majority of tools stop short.</p>
+<p><img alt="An infographic illustrating the five-step process of how video indexing software turns raw footage into searchable content." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/6e824915-7ce6-4127-b725-9a9922320ac2/video-indexing-software-process-infographic.jpg" /></p>
+<p>A dashcam makes the distinction concrete. Suppose an incident involves an impact, a horn two seconds later, and the vehicle stopping. A whole-file result sends you back to scrubbing through a ninety-minute drive. A system built for <strong>temporal localization</strong> returns the twelve-second interval covering all three events, which is the difference between a pointer and an answer.</p>
+<p><a id="why-the-scale-forces-moment-level-retrieval"></a></p>
+<h3>Why the scale forces moment-level retrieval</h3>
+<p>Public benchmarks make the case better than any vendor claim. The <a href="https://trec.nist.gov/pubs/trec33/papers/Overview_avs_vtt_actev.pdf">TRECVID 2024 ad-hoc search overview</a> describes collections where footage is counted in hours, terabytes and millions of segments, and where search topics are answered at shot level. The ratio between recording count and searchable unit count is the whole argument for indexing below file level.</p>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>Scale</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V3C1 in TRECVID 2020</td>
+<td>About 1,000 hours and approximately 1 million short video shots</td>
+<td>Ad-hoc search requires shot-level retrieval</td>
+</tr>
+<tr>
+<td>V3C2 testing collection</td>
+<td>9,760 Vimeo videos, about 1,300 hours, 1.6 TB, eight-minute average duration</td>
+<td>Larger long-video archives increase the indexing challenge</td>
+</tr>
+<tr>
+<td>V3C1 and V3C2 together</td>
+<td>Roughly 17,000 videos, 2,300 hours, 2.9 TB</td>
+<td>Users need precise moments across large heterogeneous archives</td>
+</tr>
+<tr>
+<td>V3C segmentation</td>
+<td>1,082,657 short video segments from master shot-boundary files</td>
+<td>Shot-level retrieval is a measurable benchmark requirement</td>
+</tr>
+</tbody>
+</table>
+<p>The judging overhead tells its own story. In the 2024 ad-hoc search run, assessors judged <strong>126,903 clips</strong> across 30 search topics, and the submitted systems produced <strong>27,617 relevant hits</strong>, 10,669 of them within the top 100 submitted results, per the same TRECVID 2024 overview.</p>
+<p>None of this measurement culture is new. NIST sponsored a dedicated video track inside the Text REtrieval Conference in 2001 and 2002, focused on segmentation, indexing and content-based retrieval of digital video, and in 2003 the activity became the standalone <a href="https://www.nist.gov/programs-projects/trec-video-retrieval-evaluation-trecvid">TREC Video Retrieval Evaluation</a>. NIST reports that roughly <strong>50 to 70 teams</strong> from academic, industrial and government laboratories participate each year, which is a fair signal of how long retrieval quality has been treated as an engineering problem rather than a demo.</p>
+<blockquote>
+<p><strong>The test that separates tools:</strong> search your own archive for a moment you know exists, and time how long it takes to land on it. A product that returns files hasn't been evaluated yet.</p>
+</blockquote>
+<p>Useful indexing connects three things at once: what happened, what was heard, and when it happened. Drop any one of them and you're back to scrubbing.</p>
+<p><a id="features-that-make-multimodal-search-useful"></a></p>
+<h2>Features That Make Multimodal Search Useful</h2>
+<p>Three capabilities get blurred together in product demos, and pulling them apart is the fastest way to tell whether a tool will survive contact with your archive.</p>
+<p><a id="sight-sound-and-the-timestamp-that-binds-them"></a></p>
+<h3>Sight, sound and the timestamp that binds them</h3>
+<p><strong>Multimodal video</strong> covers visible evidence: objects, actions, scene changes, the state of a machine at a particular second. <strong>Multimodal audio</strong> covers speech and everything that isn't speech, from alarms and impacts to the change in pitch that says a motor is failing. <strong>Timestamp awareness</strong> is the piece buyers skip, and it binds both streams to the same interval of time.</p>
+<p>Each query mode exists because a different kind of evidence is missing when you start:</p>
+<ul>
+<li><strong>Text to video:</strong> "find the cyclist swerving just before the collision", used when you have no clip in hand, only a description.</li>
+<li><strong>Image to video:</strong> "find other product demonstrations shot like this one", used when a still frame is the only reference you have.</li>
+<li><strong>Video to video:</strong> "find other occurrences of this event", used when the event itself is easier to supply than to describe.</li>
+<li><strong>Voice to audio:</strong> "find the instruction where someone said to hold the door", used when you remember the words but not the moment.</li>
+</ul>
+<p>Cross-modal queries matter most when a single input is incomplete. A text description of a loading-bay incident rarely names the detail that distinguishes it from fifty similar incidents, and a reference image usually carries background clutter that has nothing to do with what you're after. Pairing the two lets evidence from one mode cover the gaps in the other.</p>
+<p>Users search video and image content by supplying a text query or an input image, with no manual tags and no timeline scrubbing required, and text-to-video, image-to-video and video-to-video search all run through one API, which the <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal AI visual video search SDK listing</a> sets out.</p>
+<p><a id="a-checklist-for-judging-query-modes"></a></p>
+<h3>A checklist for judging query modes</h3>
+<p>Score every item on your own footage, not on the vendor's sample reel.</p>
+<ol>
+<li><strong>Precise timing:</strong> does the result carry a start and an end, or only a filename?</li>
+<li><strong>Consistent visual and audio evidence:</strong> if the query mentions a sound, does the hit land where that sound occurs?</li>
+<li><strong>Multilingual consistency:</strong> does the same query asked in another language return the same moment?</li>
+<li><strong>Usable query modes:</strong> text, image, video and voice inputs, rather than one mode plus a workaround.</li>
+<li><strong>Responsive retrieval:</strong> fast enough to refine the query while you're still thinking about it, not a batch job you check later.</li>
+<li><strong>Integration:</strong> SDKs for the stack you already ship, with upload handling that survives a bad connection.</li>
+</ol>
+<p><a id="where-long-footage-defeats-basic-indexing"></a></p>
+<h2>Where Long Footage Defeats Basic Indexing</h2>
+<p>Ask anyone who reviews footage for a living where search breaks, and the list comes back remarkably consistent.</p>
+<ul>
+<li><strong>Manual scrubbing:</strong> reviewers still walk timelines because a hit list that points at files doesn't reduce the work.</li>
+<li><strong>Fragmented audio and video analysis:</strong> speech transcribed in one system and visuals indexed in another never quite line up, so an instruction and the action it triggered end up in separate results.</li>
+<li><strong>Broad text queries:</strong> a one-line description rarely pins down what makes one moment different from a hundred others.</li>
+<li><strong>Irrelevant visuals in image queries:</strong> a reference frame carries a background, a logo and a lighting setup that pull the ranking off target.</li>
+<li><strong>Disconnected device histories:</strong> a phone, a dashcam and an edge hub each keep their own timeline, and nobody can ask a question across them.</li>
+<li><strong>Slow large uploads:</strong> a long archive that fails halfway through ingestion is a library that's only partly searchable.</li>
+<li><strong>Lost context after sensor changes:</strong> swap a camera or mount it differently, and last month's recall stops working.</li>
+</ul>
+<p>Then come the failures a demo never shows. A sound can arrive before its visible cause, a single event can span two clips, and a retrieved interval can be relevant while still being too incomplete to close a question.</p>
+<p><a id="what-the-benchmarks-reveal"></a></p>
+<h3>What the benchmarks reveal</h3>
+<p>Recent evaluation work confirms the pattern. The MUVR benchmark documents limits in current retrieval methods and multimodal large language models for untrimmed videos, multimodal queries and reranking, and observes that text-only queries can be overly broad while video-only queries may contain irrelevant visual information. The same review names short videos, low-quality captions and coarse annotations as persistent weaknesses in existing datasets, and MultiVENT 2.0, spanning <strong>more than 218,000 multilingual news videos and 3,900 event-centric queries</strong>, finds that state-of-the-art vision-language models still struggle substantially, as summarised in this <a href="https://arxiv.org/html/2510.21406v1">review of multimodal video retrieval benchmarks</a>.</p>
+<p>LoVR makes the measurement problem explicit by design: it holds <strong>467 long videos and 40,804 fine-grained clips</strong> with captions, built specifically around temporal localization rather than whether the correct file came back. Research on multimodal surveillance retrieval takes the same line, reporting the ForeSea benchmark, which scores answer accuracy alongside temporal IoU for text-only and image-plus-text queries, plus a <strong>10.1-point</strong> improvement in temporal IoU over prior retrieval-augmented baselines, per the <a href="https://dl.acm.org/doi/pdf/10.1145/3774904.3792099">LoVR and ForeSea research paper</a>.</p>
+<blockquote>
+<p><strong>Practical rule:</strong> if a vendor's accuracy claim can't be tied to a time window you specified, it isn't a retrieval claim yet.</p>
+</blockquote>
+<p>So measure the things that would survive a review meeting. Recall within an acceptable time tolerance, temporal intersection-over-union, cross-modal query fusion, and end-to-end latency. Put at least one query in a language other than your interface's into the pilot set, phrased the way a colleague would say it, so resilience gets tested on the same long, untrimmed footage you intend to deploy against. A stronger model layered onto weak measurement just produces more confident wrong answers.</p>
+<p><a id="video-indexing-software-by-use-case"></a></p>
+<h2>Video Indexing Software by Use Case</h2>
+<p>A security operator at a distribution centre has two thousand camera-hours to review and one question: who touched the roller door between two and four in the morning? At the same site, a robotics engineer has fifteen minutes of continuous audio from a floor robot and wants the moment the conveyor motor started grinding. Neither person needs a better search box. Both need the exact interval.</p>
+<p>What changes between those two people is which modality carries the evidence, and that reshapes the tooling.</p>
+<p><a id="mobile-apps-and-companion-galleries"></a></p>
+<h3>Mobile apps and companion galleries</h3>
+<p>Companion apps attached to a camera or a media library carry the tightest storage constraints and the least patient users. Fast visual, image and text queries over a large local library are the baseline expectation, and reliable uploads decide whether the library is ever complete. The payoff for media owners is direct: viewers can jump to the precise scene inside a video catalog instead of hunting along a timeline.</p>
+<p><a id="smart-glasses-gopro-footage-and-continuous-wearables"></a></p>
+<h3>Smart glasses, GoPro footage and continuous wearables</h3>
+<p>Wearables record on and off all day, so the library turns into a life log with no index. What matters here is offline, timestamped visual and audio recall: where an instruction was given, what was on screen when it was given, and which direction a sound came from. A query such as "the person who told me the gate code" only works if speech, scene and time stay attached to each other, and that attachment has to survive being out of network range.</p>
+<p><a id="dashcams-and-in-vehicle-capture"></a></p>
+<h3>Dashcams and in-vehicle capture</h3>
+<p>Dashcam evidence usually involves several things happening at once, which is why event interval retrieval beats file retrieval. The same expectation is spreading to the cabin and to the road around the vehicle: the DuplexWorld-Omni benchmark defines <strong>360 three-stage tasks across five simulated environments</strong>, including pedestrian navigation and in-car assistance, and its agents have to follow streaming video while holding a conversation and separating relevant events from distractors, as described in the <a href="https://arxiv.org/html/2612.14354">DuplexWorld-Omni benchmark paper</a>.</p>
+<p><a id="cctv-and-video-surveillance"></a></p>
+<h3>CCTV and video surveillance</h3>
+<p>Surveillance operators rarely arrive with a clean description. They arrive with a suspicion about one visual indicator, a person, a vehicle, a door state, a dropped item, plus a window of several hours. The capability that matters is scanning hours of footage for one specific visual indicator and returning a time range a reviewer can confirm. In CCTV use, V-Modal AI can scan hours of footage for one specific visual indicator, and the returned range is what gets attached to an incident report rather than a folder name.</p>
+<p><a id="robotics-and-physical-ai"></a></p>
+<h3>Robotics and Physical AI</h3>
+<p>Robots add two pressures cameras don't have: the viewpoint keeps moving, and audio is often the earliest sign of trouble. Vision for robotics answers "which doorway did the person walk through", while audio for robotics answers "when did that bearing start whining". A useful memory layer links both to the instruction given at that moment. An approaching person can precede a stop command by several seconds, and both facts need to be retrievable inside the same time range.</p>
+<p><a id="advertisement-video-editing"></a></p>
+<h3>Advertisement video editing</h3>
+<p>Editing teams face a different pain: footage arrives in bulk from agencies and shooters, gets catalogued by filename, and is reviewed again for every campaign. A producer cutting a sports advertisement needs the runner tying a shoe immediately before the finish line, not the whole race and not twenty angles of it. For media asset owners and mobile apps, V-Modal AI lets viewers jump to the precise scene inside video catalogs, which is the same capability that takes the review loop down to a single query.</p>
+<p><a id="spatial-audio-raises-the-bar"></a></p>
+<h3>Spatial audio raises the bar</h3>
+<p>Labels like "person" or "vehicle" stop being enough the moment a query depends on where something was heard. SAVVY, presented at NeurIPS 2025, introduced SAVVY-Bench for three-dimensional spatial reasoning in dynamic scenes with synchronized spatial audio, using thousands of questions grounded in egocentric video and multichannel audio across both egocentric and allocentric perspectives, per the <a href="https://proceedings.neurips.cc/paper_files/paper/2025/file/ac895e51849bfc99ae25e054fd4c2eda-Paper-Conference.pdf">SAVVY-Bench research</a>. A physically useful query may hinge on which direction a sound came from and how it relates to objects or motion in the frame.</p>
+<p>That matters in surveillance too, where an operator needs to connect a visible event to an alarm, an impact, a voice or a machine sound. The challenge is synchronization and spatial context, because separate audio transcription and visual indexing will miss relationships that only exist when the streams align in time and space.</p>
+<blockquote>
+<p>The query that matters in a warehouse or on a road is rarely one sense at a time. Sight, sound and direction have to be retrievable together, or the answer is only half the evidence.</p>
+</blockquote>
+<p>There's no universal best product in this list, and anyone claiming otherwise is selling to a single workflow. Mobile deployments prioritize offline recall, surveillance prioritizes precise intervals and auditability, robotics needs camera, audio and language tied into one memory, and editing wants the exact frame a producer would otherwise hunt for by hand. The common gain is faster review, better context and far less manual tagging.</p>
+<p><a id="evaluate-mobile-and-edge-video-indexing-software"></a></p>
+<h2>Evaluate Mobile and Edge Video Indexing Software</h2>
+<p>Deployment shape decides more about indexing performance than the model inside it, and there are only three shapes worth considering.</p>
+<table>
+<thead>
+<tr>
+<th>Deployment model</th>
+<th>Main strength</th>
+<th>Main limitation</th>
+<th>Best fit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Device-only</td>
+<td>Offline recall and localized processing</td>
+<td>Device throughput and storage constraints</td>
+<td>Smart glasses, robots and intermittent connectivity</td>
+</tr>
+<tr>
+<td>Cloud-only</td>
+<td>Centralized computing and easier updates</td>
+<td>Network latency, transfer cost and connectivity dependence</td>
+<td>Large archives with reliable connections</td>
+</tr>
+<tr>
+<td>Hybrid</td>
+<td>Balances local responsiveness with centralized processing</td>
+<td>More components to operate and govern</td>
+<td>Continuous mobile, dashcam, CCTV and robotics capture</td>
+</tr>
+</tbody>
+</table>
+<p>The trade-off shows up in measured numbers. On an NVIDIA Jetson Xavier NX, an edge-cloud video analytics evaluation recorded feature extraction at <strong>7.14 to 11.43 frames per second</strong> and edge-side feature retrieval at <strong>0.074 to 0.076 milliseconds</strong>, while complete query latency ran from <strong>3.67 to 8.18 seconds</strong> once refinement and bandwidth-dependent processing were included, according to the <a href="https://dl.acm.org/doi/pdf/10.1145/3831640?download=true">edge-cloud video analytics study</a>.</p>
+<p>Read that pairing carefully. Candidate lookup on the device is nearly free, and the seconds accumulate in the round trip and in how much media has to travel. Plan capacity from measured throughput, retention window, sampling rate and query concurrency. At that frame rate, a single edge device won't index every frame from several high-rate cameras without adaptive sampling or hardware acceleration.</p>
+<p><a id="test-on-the-hardware-youll-actually-ship"></a></p>
+<h3>Test on the hardware you'll actually ship</h3>
+<p>A search layer that assumes one camera and one sensor arrangement will embarrass you in the field. The 2025 RoboSense Challenge defines five perception tracks for robots, covering language-grounded decision making, socially compliant navigation, sensor-configuration generalization, cross-view and cross-modal correspondence, and cross-platform 3D perception, and it is built to evaluate resilience under domain shifts, sensor failures and platform differences, per the <a href="https://arxiv.org/html/2601.05014">RoboSense Challenge 2025 overview</a>. Cross-modal correspondence is the track closest to audio-visual search, because a useful result may combine camera evidence, sound, language and spatial information.</p>
+<p>Put your own pilot through the same conditions before committing:</p>
+<ul>
+<li><strong>Device classes:</strong> Android and iOS apps, smart glasses, dashcams, GoPro footage, CCTV edge hubs, embedded Linux.</li>
+<li><strong>Failure modes:</strong> a sensor going dark mid-recording, a mount change that shifts the viewpoint, an upload resuming after a dropped connection.</li>
+<li><strong>Load:</strong> retention growth across a week of continuous capture, plus query concurrency at shift change.</li>
+</ul>
+<p>V-Modal ships its visual search as small, typed SDKs that drop into the app or device you already build, including a released native Android Kotlin SDK and Flutter support. On mobile, the utilities handle signed streaming URLs, chunked multipart uploads and progress reporting with real cancellation, which is what keeps a long archive moving over a depot or hotel connection.</p>
+<p><a id="choose-and-test-your-video-indexing-stack"></a></p>
+<h2>Choose and Test Your Video Indexing Stack</h2>
+<p>A demo can return the right clip from three clean seconds, then miss the target moment by ten minutes on a full shift recording. The difference is moment-level precision, not whether the search returned a file at all. Run this six-step sequence before signing anything.</p>
+<p><img alt="A six-step infographic illustrating the process of choosing and testing a video indexing stack for software development." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/d8da11de-d245-4e6b-9b6b-ce76e4aed0e0/video-indexing-software-indexing-process.jpg" /></p>
+<ol>
+<li><strong>Define the queries and footage that matter.</strong> Use a precise CCTV event, a dashcam impact, a robot fault sound, a spoken instruction or a missing shot in a media edit. Assign each query a target interval. Ten honest queries beat a hundred vague ones.</li>
+<li><strong>Choose representative recordings.</strong> Use long, untrimmed, noisy, badly lit material with dead air. Clean clips hide the failures you are trying to buy against.</li>
+<li><strong>Run text, image, audio and combined queries.</strong> For each hit, compare the returned start and end times with the intended moment. A correct file with the wrong interval is a failed retrieval.</li>
+<li><strong>Measure temporal recall, temporal intersection-over-union and end-to-end latency</strong> against a tolerance you can defend to whoever reviews the footage. Define temporal recall as the share of intended moments retrieved and intersection-over-union as the overlap between returned and intended intervals. Set the tolerance before reviewing results: a surveillance review may allow a time window, while media editing may require frame-level accuracy.</li>
+<li><strong>Test on target devices.</strong> Repeat the same queries on mobile, surveillance and Physical AI hardware and compare moment-level scores. SDK integration time and a fast demo response cannot compensate for inconsistent retrieval.</li>
+<li><strong>Review retention, access control and privacy before expanding.</strong> Then refine the queries and recordings and rerun the comparison.</li>
+</ol>
+<p>That last step is not a formality. NIST's March 2025 adversarial machine learning taxonomy identifies multimodal models as vulnerable to evasion and poisoning attacks and emphasizes testing resilience against privacy attacks, per <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-2e2025.pdf">NIST AI 100-2e2025</a>. Ambient audio and video from a robot, a dashcam or a pair of smart glasses can hold bystander information and manipulated input. A retrieved moment can be visually relevant while being altered, incomplete or sensitive.</p>
+<p>The simplest way to start is a prototype rather than a procurement document. Add an SDK to the app, configure a project with an API key, upload a video and search for the first moment. The initial workflow takes minutes in total.</p>
+<p>V-Modal AI builds a Visual Memory Layer for Physical AI, a multimodal video and audio search stack that indexes moments rather than files and ships as small, typed SDKs for Android, Flutter, embedded Linux and camera hardware. It can search a CCTV archive by description, return the precise scene in a media catalog from text or an input image, and give smart glasses or a robot a visual memory they can query. Start at <a href="https://v-modal.com/developers">v-modal.com/developers</a>, where the SDKs and sample projects are listed, and run the pilot on your own footage this week.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
