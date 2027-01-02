@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0'/>
+  <title>Robotics Software Development: A Physical AI Stack Guide</title>
+  <link rel='stylesheet' href='../style.css'/>
+</head>
+<body>
+  <header>
+    <a href='../index.html'>V-Modal AI Blog: Search, MultiModality, Physical AI</a>
+  </header>
+  <main>
+    <a href='../index.html' class='back-link'>&#8592; Back to articles</a>
+    <h1>Robotics Software Development: A Physical AI Stack Guide</h1>
+    <p>Your robot behaves well on the bench. It follows the route, spots the pallet and stops where it should. Then it reaches a busy floor with patchy Wi-Fi, changing light and people who talk to it mid-task, and it freezes for a reason nobody can reconstruct. Closing that gap takes more than a better model. It takes a stack that controls motion on time, runs sensibly at the edge and remembers enough of its surroundings for you to test what went wrong.</p>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#what-robotics-software-development-includes">What Robotics Software Development Includes</a></li>
+<li><a href="#the-physical-ai-stack-from-sensors-to-safe-action">The Physical AI Stack From Sensors to Safe Action</a></li>
+<li><a href="#from-raw-signals-to-a-decision">From raw signals to a decision</a></li>
+<li><a href="#where-media-software-differs">Where media software differs</a></li>
+<li><a href="#perception-control-and-real-time-boundaries">Perception Control and Real-Time Boundaries</a></li>
+<li><a href="#measure-the-worst-case">Measure the worst case</a></li>
+<li><a href="#sweep-the-update-rate">Sweep the update rate</a></li>
+<li><a href="#edge-deployment-and-device-software-stacks">Edge Deployment and Device Software Stacks</a></li>
+<li><a href="#one-stack-wont-fit-every-device">One stack won't fit every device</a></li>
+<li><a href="#mobile-apps-and-wearables">Mobile apps and wearables</a></li>
+<li><a href="#test-the-real-network">Test the real network</a></li>
+<li><a href="#testing-robots-after-deployment">Testing Robots After Deployment</a></li>
+<li><a href="#safety-needs-its-own-evidence">Safety needs its own evidence</a></li>
+<li><a href="#persistent-memory-across-robotics-and-media-workflows">Persistent Memory Across Robotics and Media Workflows</a></li>
+<li><a href="#same-search-different-consequences">Same search, different consequences</a></li>
+<li><a href="#why-the-timing-matters-now">Why the timing matters now</a></li>
+<li><a href="#pain-points-to-plan-for">Pain points to plan for</a></li>
+<li><a href="#choose-the-right-robotics-stack-and-next-step">Choose the Right Robotics Stack and Next Step</a></li>
+</ul>
+<p><a id="what-robotics-software-development-includes"></a></p>
+<h2>What Robotics Software Development Includes</h2>
+<p>A warehouse robot halts when a forklift blocks its path. An operator says, "Use the other aisle and check that damaged carton."</p>
+<p>Responding requires it to see the forklift, understand the instruction, plan a route and move safely. <strong>Robotics software development</strong> integrates sensors, perception, decisions, motors and operating tools into reliable software.</p>
+<p>A robot's software works like a nervous system: sensors supply input, motors produce movement, and control loops provide reflexes. <strong>Physical AI</strong> adds models that combine vision, audio and language so the machine can interpret context. Dependable code must still stop the wheels when a model is slow or wrong.</p>
+<p>The build order has five connected parts:</p>
+<ul>
+<li><strong>Architecture:</strong> assign responsibility for perception, planning, control and safety.</li>
+<li><strong>Perception and control:</strong> interpret the scene, then move within real-time limits.</li>
+<li><strong>Edge deployment:</strong> choose where each task runs, balancing latency, connectivity and compute.</li>
+<li><strong>Testing:</strong> turn field failures into repeatable checks before deployment and after changes.</li>
+<li><strong>Environmental memory:</strong> retain useful context for decisions and diagnosis.</li>
+</ul>
+<p>Video and audio building blocks also appear in smart glasses, dashcams, action cameras, CCTV and media editing. In robotics, persistent multimodal environmental memory connects real-time control, edge deployment and field testing, giving the system enough context to act and enough history to explain what went wrong.</p>
+<p><a id="the-physical-ai-stack-from-sensors-to-safe-action"></a></p>
+<h2>The Physical AI Stack From Sensors to Safe Action</h2>
+<p>Build the stack from the bottom up. Each layer answers one question, and each has a constraint that will bite you if you ignore it.</p>
+<p><strong>Physical AI architecture by responsibility</strong></p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Reader question</th>
+<th>Typical components</th>
+<th>Key design constraint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sensing and data ingestion</td>
+<td>What is happening?</td>
+<td>Cameras, microphones, lidar, proprioception and task state</td>
+<td>Time alignment, noise and bandwidth</td>
+</tr>
+<tr>
+<td>Perception and multimodal understanding</td>
+<td>What do vision, audio and language mean?</td>
+<td>OpenCV, object detection, speech and vision-language models</td>
+<td>Latency, false detections and offline operation</td>
+</tr>
+<tr>
+<td>World state and persistent memory</td>
+<td>What happened before now?</td>
+<td>Poses, events and time-aligned video, audio and sensor history</td>
+<td>Retention, privacy and recall latency</td>
+</tr>
+<tr>
+<td>Planning and decision</td>
+<td>What should happen next?</td>
+<td>Task planning, behavior trees and world models</td>
+<td>Uncertainty, human instructions and safety limits</td>
+</tr>
+<tr>
+<td>Control and safety</td>
+<td>How do motors move safely?</td>
+<td>ROS 2, Nav2, PID or MPC and safety monitoring</td>
+<td>Worst-case latency, deadlocks and functional safety</td>
+</tr>
+<tr>
+<td>Deployment and operations</td>
+<td>How does it run across devices?</td>
+<td>Edge compute, SDKs, CI/CD and monitoring</td>
+<td>Connectivity, battery, thermals and updates</td>
+</tr>
+</tbody>
+</table>
+<p><a id="from-raw-signals-to-a-decision"></a></p>
+<h3>From raw signals to a decision</h3>
+<p><strong>Proprioception</strong> means the robot's sense of its own body, such as joint angles, wheel speed and motor current. Combine it with cameras and lidar and you know both what's around the machine and what the machine is doing.</p>
+<p>Perception turns those signals into meaning. The <a href="https://reports.weforum.org/docs/WEF_Physical_AI_Powering_the_New_Age_of_Industrial_Operations_2025.pdf">World Economic Forum report on Physical AI in industrial operations</a> points to foundation models such as <strong>Google DeepMind's Gemini Robotics</strong> and <strong>NVIDIA's Isaac GR00T</strong>, which take multimodal inputs and generate task-specific outputs. The same report lists uses such as autonomous mobile robots moving parts, bin picking of unknown components, visual defect detection and autonomous inspection.</p>
+<p>Memory sits in the middle for a reason. A planner that only sees the current frame can't know that the blocked aisle was clear a minute ago, or that an operator already warned about a spill.</p>
+<p><a id="where-media-software-differs"></a></p>
+<h3>Where media software differs</h3>
+<p>Media content software can also watch and listen. It might find the moment a product appears in a recording, which is useful, but nothing physical happens when it gets the answer wrong by half a second.</p>
+<p>A robot closes the loop through motors. That changes the design: control and safety logic should stay <strong>deterministic</strong>, meaning predictable in timing and behavior, while heavy video and audio processing runs asynchronously alongside it.</p>
+<p>Take a factory inspection robot that finds a cracked housing. It can save the video, sound and task state around the defect for a quality engineer, while its motion controller carries on without waiting for any retrieval job to finish.</p>
+<blockquote>
+<p>Give every layer an owner and a failure behavior. If the vision model stops responding, you should already know what the motors will do.</p>
+</blockquote>
+<p><a id="perception-control-and-real-time-boundaries"></a></p>
+<h2>Perception Control and Real-Time Boundaries</h2>
+<p>Draw a hard line between work that must finish on time and work that should merely finish soon. Actuator commands and safety signals belong in one bounded path. Video processing, audio archiving, logging and historical lookups belong in separate queues.</p>
+<p>"Real time" doesn't mean "fast." It means the system meets its deadline every time, including the bad times. A controller that usually replies instantly but occasionally stalls is still a risky controller.</p>
+<p><a id="measure-the-worst-case"></a></p>
+<h3>Measure the worst case</h3>
+<p>A <a href="https://link.springer.com/article/10.1186/s10033-023-00976-5">ROS 2 real-time evaluation</a> measured the time from a publisher's timing function to a subscriber callback on the same computer.</p>
+<p><strong>ROS 2 middleware timing evidence</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Reported result</th>
+<th>Engineering meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stable operation</td>
+<td>25.7 hours</td>
+<td>Sustained operation doesn't remove tail-latency risk</td>
+</tr>
+<tr>
+<td>Average publisher-to-subscriber latency</td>
+<td>2 microseconds</td>
+<td>A mean is insufficient for real-time control</td>
+</tr>
+<tr>
+<td>Maximum publisher-to-subscriber latency</td>
+<td>82 microseconds</td>
+<td>Benchmark worst-case delay and jitter</td>
+</tr>
+</tbody>
+</table>
+<p>The maximum is far above the average, and your deadline has to survive the maximum. These are same-computer results, so don't assume your networked robot will match them.</p>
+<p>Benchmark the whole journey: serialization, DDS transport (the messaging layer under most ROS 2 setups), executor scheduling, callback processing and operating-system interference. Record timestamp distributions, missed deadlines and sensitivity to CPU load, not only throughput.</p>
+<p><a id="sweep-the-update-rate"></a></p>
+<h3>Sweep the update rate</h3>
+<p>Raising a loop from 100 Hz to 200 Hz shrinks each cycle from 10 milliseconds to 5. An <a href="https://ieeexplore.ieee.org/document/9172073">empirical study of ROS 2.0</a> reported latency of about <strong>0.4 to 0.9 milliseconds up to 100 Hz</strong>, rising to <strong>2.7 milliseconds at 200 Hz</strong>.</p>
+<p>Run your own sweep at 50, 100, 150 and 200 Hz, first idle and then with CPU and network stress. Change one setting at a time:</p>
+<ul>
+<li><strong>Thread affinity:</strong> pin critical threads to chosen cores.</li>
+<li><strong>Executor choice:</strong> check how callbacks queue behind one another.</li>
+<li><strong>Memory allocation:</strong> preallocate where a control path would otherwise request memory mid-loop.</li>
+<li><strong>QoS:</strong> keep only the latest sensor value where stale data is useless, and use reliable delivery where a message can't be lost.</li>
+</ul>
+<p>Camera frames and audio streams need their own queues with <strong>back-pressure</strong> (a way to slow or limit incoming work) and clear drop rules. Otherwise a burst of images can delay a small, urgent stop message.</p>
+<blockquote>
+<p><strong>Practical rule:</strong> if a task's duration depends on how much data arrived, keep it out of the motor-control callback.</p>
+</blockquote>
+<p><a id="edge-deployment-and-device-software-stacks"></a></p>
+<h2>Edge Deployment and Device Software Stacks</h2>
+<p>Choose where to run each capability individually. "Cloud or edge" is too blunt a question for a machine that may lose its connection halfway through a job.</p>
+<ul>
+<li><strong>On the robot:</strong> safety-critical control, obstacle response and the recent context needed immediately.</li>
+<li><strong>On local edge hardware:</strong> heavier perception and recall that must work on site.</li>
+<li><strong>In the cloud:</strong> selected evidence, fleet analysis and long-term review, when connectivity, privacy and storage policy allow.</li>
+</ul>
+<p><strong>Offline-first</strong> doesn't mean keeping everything forever. Decide what gets compressed, encrypted and deleted, and when. A <a href="https://www.capgemini.com/wp-content/uploads/2026/04/Final-Web-Version-Report-Physical-AI.pdf">Capgemini report on Physical AI</a> highlights hardware realities such as edge-computing limits, battery and charging cycles, thermal management and mechanical wear, all of which shape what a device can sustain.</p>
+<p><a id="one-stack-wont-fit-every-device"></a></p>
+<h3>One stack won't fit every device</h3>
+<p><strong>Device stacks and deployment priorities</strong></p>
+<table>
+<thead>
+<tr>
+<th>Device stack</th>
+<th>Main inputs</th>
+<th>Deployment priorities</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mobile Android, iOS and Flutter apps</td>
+<td>Camera, microphone, uploads and companion controls</td>
+<td>Background limits, battery, chunked uploads, cancellation and offline recall</td>
+</tr>
+<tr>
+<td>Smart Glasses and IoT cameras</td>
+<td>First-person video, audio and spatial signals</td>
+<td>Wearable latency, privacy and edge buffering</td>
+</tr>
+<tr>
+<td>DashCam</td>
+<td>Segmented high-rate video with GPS and motion metadata</td>
+<td>Route and time filters, local buffering and intermittent connectivity</td>
+</tr>
+<tr>
+<td>GoPro or action camera</td>
+<td>High-rate video with location and motion metadata</td>
+<td>Vibration, variable lighting and segmented archives</td>
+</tr>
+<tr>
+<td>CCTV and video surveillance</td>
+<td>Continuous fixed-camera streams and audio</td>
+<td>Timestamp retrieval, retention rules and large archives</td>
+</tr>
+<tr>
+<td>Robot edge hub</td>
+<td>Cameras, microphones, lidar, proprioception and task state</td>
+<td>Deterministic control isolation, bounded storage and safe degraded mode</td>
+</tr>
+</tbody>
+</table>
+<p><a id="mobile-apps-and-wearables"></a></p>
+<h3>Mobile apps and wearables</h3>
+<p>On Android, plan long uploads around WorkManager or a foreground service. On iOS, use background URLSession, because the system can suspend your app. Flutter gives you a shared interface, but you still need to test both platforms' background behavior on physical phones.</p>
+<p>Suppose a field technician records an equipment fault on smart glasses inside a metal-walled plant. The app should buffer locally, resume the upload after the signal returns and let the user cancel without leaving half-finished files behind.</p>
+<p>For searchable recall, <strong>V-Modal AI</strong> is one integration option, with a uniform, typed SDK surface across Flutter, Android, Smart Glasses, Swift iPhone Duo and Robotics. Its mobile SDKs use signed streaming URLs, chunked multipart uploads, and progress reporting with real cancellation to handle large video archives on devices.</p>
+<p><a id="test-the-real-network"></a></p>
+<h3>Test the real network</h3>
+<p>A ROS 2 graph can look healthy while large messages fail to arrive. Arm's <a href="https://developer.arm.com/community/arm-community-blogs/b/internet-of-things-blog/posts/from-simulation-to-real-wi-fi-building-distributed-ros-2-robotics-systems-on-arm">guide to distributed ROS 2 over real Wi-Fi</a> shows why discovery and data delivery need separate checks, using Zenoh to manage sensor traffic. Use <code>ros2 topic hz</code> and <code>ros2 topic bw</code> on the receiving machine, and confirm that complete messages are arriving.</p>
+<p>Then unplug the network on purpose. Your robot should enter a defined <strong>degraded mode</strong>, such as slowing down, finishing only local tasks or stopping safely.</p>
+<p><a id="testing-robots-after-deployment"></a></p>
+<h2>Testing Robots After Deployment</h2>
+<p><img alt="A four-step infographic illustrating the process of testing robots after they have been deployed in the field." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/42fa0d29-5aff-4bd0-b65a-d23ad8788487/robotics-software-development-robot-testing.jpg" /></p>
+<p>Consider a delivery robot that stops repeatedly beside a glass door. A replay shows that a reflection appears only when afternoon light hits at a certain angle. That lighting condition belongs in the regression test, where it can reproduce the failure.</p>
+<p>Simulation can miss reflective floors, loose cables and unexpected shouts. A <a href="https://arxiv.org/html/2602.02293v1">study of robot scenario testing and telemetry</a> identifies fragmented scenario design, simulation execution and telemetry analysis as barriers to tracing requirements through to tests and evidence. A <a href="https://arxiv.org/html/2401.12317v1">2023 Software Engineering for Robotics workshop</a> also identified heterogeneous hardware, mixed programmed and learned components, noisy environments, emergent behavior around people and distributed execution as recurring challenges.</p>
+<p>The loop below turns one field failure into a permanent check.</p>
+<ol>
+<li><strong>Define the requirement.</strong> State the safety and performance target and its operating envelope, including speed, lighting, floor type and who may be nearby. Make the boundary explicit so the test has something to prove.</li>
+<li><strong>Capture the evidence.</strong> Record synchronized video, audio, sensor state, decisions and actions. Set retention and privacy controls before recording starts. In ROS 2, <code>rosbag2</code> is a natural tool for topic data. Time-aligned records connect moment-to-moment control with device history and later field analysis.</li>
+<li><strong>Recreate the scenario</strong> in Gazebo, Isaac Sim or Webots. Where real physics or timing matters, repeat it with <strong>hardware-in-the-loop</strong>, meaning actual robot components connected to a simulated world.</li>
+<li><strong>Find and review the incident.</strong> Search by time, event, natural language or a visual query. Have an engineer confirm the sequence leading to the failure, because a search result identifies a lead rather than a cause.</li>
+<li><strong>Write the reproducible test.</strong> Fix random seeds, noise conditions and hardware configurations so a colleague can get the same setup next week. Include the exact lighting condition if it changed the outcome.</li>
+<li><strong>Gate the release.</strong> Run the test in CI, attach the safety evidence and block deployment until the fix passes.</li>
+</ol>
+<p><a id="safety-needs-its-own-evidence"></a></p>
+<h3>Safety needs its own evidence</h3>
+<p>Passing a replay shows that one known failure is handled. A replay works like a flight recorder for one incident, and its value depends on the conditions it preserves. Functional safety work still needs hazard analysis, independent stop mechanisms and review against the standards that apply to your machine.</p>
+<p>NVIDIA's <a href="https://developer.nvidia.com/blog/inside-nvidia-halos-for-robotics-a-full-stack-functional-safety-system-for-physical-ai/">Halos for Robotics announcement</a> describes using external infrastructure cameras alongside onboard safety functions. Whichever platform you choose, your team remains responsible for showing that its application behaves safely.</p>
+<blockquote>
+<p>"It worked when we replayed it" only helps when you can state which conditions you replayed.</p>
+</blockquote>
+<p><a id="persistent-memory-across-robotics-and-media-workflows"></a></p>
+<h2>Persistent Memory Across Robotics and Media Workflows</h2>
+<p><strong>Persistent environmental memory</strong> is a time-aligned record of what a system saw, heard, sensed, decided and did. It links the layers of your stack: control produces actions, edge devices hold the recent history, and testers retrieve it when something breaks.</p>
+<p>A log tells you the robot stopped. Memory lets you see the forklift, hear the horn and check the instruction that arrived just before.</p>
+<p><img alt="A diagram illustrating an environmental memory system for robots, showing data collection from various sensors for analysis." src="https://cdnimg.co/b1bdec76-698e-4e94-9be0-270a29bb8024/652745da-9e4b-4713-bda3-56fcd732b78a/robotics-software-development-environmental-memory.jpg" /></p>
+<p><a id="same-search-different-consequences"></a></p>
+<h3>Same search, different consequences</h3>
+<p><strong>Multimodal Video</strong> supports defect inspection, obstruction detection and near-miss review. <strong>Multimodal Audio</strong> connects horns, alarms, breaking glass and spoken instructions to the matching images and sensor context.</p>
+<p><strong>Physical AI, robotics and media content software compared</strong></p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Primary inputs</th>
+<th>Typical output</th>
+<th>Closes loop through motors or safety limits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Physical AI stack</td>
+<td>Camera video, audio, language and sensor streams</td>
+<td>Task-specific actions from multimodal models</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Conventional robotics</td>
+<td>Sensors, maps and task state</td>
+<td>Planned motion commands</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Media content software</td>
+<td>Video and audio archives</td>
+<td>Searchable moments such as shots or brand mentions</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Here's how the use cases look in practice:</p>
+<ul>
+<li><strong>Advertisement video edition:</strong> an editor finds every product appearance, spoken brand mention, reaction shot or scene transition without replaying each take.</li>
+<li><strong>Vision for Robotics:</strong> a quality engineer pulls up the moments around a defect or blocked path.</li>
+<li><strong>Audio for Robotics:</strong> a team connects an unusual grinding sound or an operator's "stop" to what the robot was doing.</li>
+<li><strong>DashCam:</strong> a fleet reviewer narrows footage by route, time and event to examine a near miss.</li>
+<li><strong>CCTV:</strong> an owner looks for a vehicle waiting at a gate.</li>
+<li><strong>Video Surveillance:</strong> a security integrator reviews restricted-area entry, or breaking glass that coincides with movement on camera.</li>
+</ul>
+<p>If you're assessing tools for these jobs, the <a href="https://devhunt.org/tool/vmodal-visual-video-search-sdk?banner=true">V-Modal visual video search SDK listing</a> is one example to try against your own sample footage.</p>
+<p><a id="why-the-timing-matters-now"></a></p>
+<h3>Why the timing matters now</h3>
+<p>Robotics was the largest application segment in the Physical AI market at <strong>46.9% in 2025</strong>, according to <a href="https://www.fortunebusinessinsights.com/physical-ai-market-119097">Fortune Business Insights</a>. Investment is moving too: McKinsey reports that funding for general-purpose robotics rose from about <strong>US$1 billion in 2020 to around US$9 billion in 2025</strong>.</p>
+<p>Camera networks create their own review burden. A <a href="http://www.ncbi.nlm.nih.gov/pmc/articles/PMC11014039">2024 academic review of video surveillance</a> cited a projection that the global market would grow from <strong>US$53.7 billion in 2023 to US$83.3 billion in 2028</strong>.</p>
+<p><a id="pain-points-to-plan-for"></a></p>
+<h3>Pain points to plan for</h3>
+<ol>
+<li><strong>Stream synchronization:</strong> even small clock differences can make a sound appear to follow the wrong event.</li>
+<li><strong>Fragmented device histories:</strong> the phone, robot and fixed camera each hold part of the story.</li>
+<li><strong>False detections:</strong> glare, shadows and night scenes mislead models.</li>
+<li><strong>Bandwidth limits:</strong> continuous capture can outrun the uplink.</li>
+<li><strong>Storage growth:</strong> "keep it all" becomes expensive and hard to govern.</li>
+<li><strong>Connectivity outages:</strong> history may be unavailable exactly when a site needs it.</li>
+<li><strong>Privacy rules:</strong> faces, voices and locations need access limits, deletion controls and a lawful reason for collection.</li>
+<li><strong>Laborious review:</strong> people lose hours scrubbing footage and can still miss the moment.</li>
+</ol>
+<p>The goal is searchable operational history that a person can verify. Test it with real questions from your operators, including ones where the correct answer is "nothing happened."</p>
+<p><a id="choose-the-right-robotics-stack-and-next-step"></a></p>
+<h2>Choose the Right Robotics Stack and Next Step</h2>
+<p>Start with one workflow and write down its latency, offline, retention and safety targets before you pick tools.</p>
+<p>Check what your team and hardware already support. In a <a href="https://arxiv.org/html/2006.10608">global study of robotics software practitioners</a>, <strong>88.5% of survey respondents used ROS</strong>, <strong>22.4% used ROS 2</strong> and <strong>18.6% used OROCOS</strong>. Compatibility with existing middleware is a practical requirement, so add capabilities around working code before considering a rewrite. For new projects, begin with a currently supported ROS 2 release.</p>
+<p>Move through five rollout gates:</p>
+<ol>
+<li><strong>Scope:</strong> choose one use case and its safety envelope.</li>
+<li><strong>Foundation:</strong> select compatible middleware and device SDKs.</li>
+<li><strong>Simulation:</strong> prototype perception and control.</li>
+<li><strong>Reality:</strong> add hardware-in-the-loop and field replay tests.</li>
+<li><strong>Readiness:</strong> verify storage, privacy and degraded-mode behavior.</li>
+</ol>
+<p>If searchable multimodal recall is your missing piece, V-Modal AI's Robotics SDK is released. A typical start is to add an SDK, configure a project with an API key, upload a sample video and search for the first relevant moment, all in minutes.</p>
+<p>Then take one real incident, review it with the person who saw it happen and turn it into a repeatable test.</p>
+<hr />
+<p>Your robot, glasses or camera app becomes easier to debug when you can ask what it saw and heard. <a href="https://github.com/v-modal">V-Modal AI</a> offers typed SDKs for multimodal video and audio search across robotics, mobile and smart glasses, giving Physical AI devices a visual memory they can query. Visit the repositories, pick the SDK that matches your device and try it on a recording of one failure you still can't explain.</p>
+  </main>
+  <footer>&copy; 2026 V-Modal AI Blog</footer>
+</body>
+</html>
